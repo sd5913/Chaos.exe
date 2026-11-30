@@ -220,7 +220,14 @@ function updateIntro(){
   intro.querySelector('h2').textContent=dayStories[day].title;
   intro.querySelector('p').textContent=searchHint();
 }
-function talk(text, mood='idle') { speech.textContent = text; milo.className = 'milo ' + mood; }
+function talk(text, mood='idle') {
+  speech.textContent = text;
+  // One shared sprite moves between desktop and documents. Always derive its
+  // expression from the story day, including when dialogue requests happy.
+  const expression=day>=4 ? (day>=6?'uncanny-final':day>=5?'uncanny-deep':'uncanny') : mood;
+  milo.className='milo '+expression;
+  milo.setAttribute('aria-label',day>=4?(gameLanguage==='zh'?'Milo：逐渐异化的表情':'Milo: an increasingly uncanny expression'):(gameLanguage==='zh'?'桌宠 Milo':'Milo'));
+}
 function toast(text) { const el=$('#toast'); el.textContent=text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3500); }
 function key(file) { return day + ':' + file[0]; }
 function render() {
