@@ -2037,19 +2037,29 @@ body[data-milo-day="5"] #milo,body[data-milo-day="6"] #milo,body[data-milo-day="
 .milo-dialogue-log p{margin:0;padding:9px 0;line-height:1.65}
 .milo-dialogue-log p+p{border-top:1px dashed #78839655}
 
-/* The same expression follows Milo into file and native image dialogs. */
-.milo.uncanny,.milo.uncanny-deep,.milo.uncanny-final{
- background-position:0 0!important;animation:none!important;position:relative;
+/* Teammate sprite sheets: 8 smile frames, 6 glitch frames. */
+.milo.uncanny,.milo.uncanny-deep,.milo.uncanny-final {
+ background-image:url('assets/milo/dark-smile.png')!important;
+ background-size:800% 200%!important;background-position-y:50%!important;
+ animation:none!important;filter:none!important;mix-blend-mode:normal!important;
 }
-.milo.uncanny::before,.milo.uncanny-deep::before,.milo.uncanny-final::before{
- content:"";position:absolute;left:41%;top:43%;width:7%;height:5%;
- background:#29232e;box-shadow:23px 0 #29232e;pointer-events:none;
+.milo.uncanny{background-position-x:57.142857%!important}
+.milo.uncanny-deep{background-position-x:85.714286%!important}
+.milo.uncanny-final{background-position-x:100%!important}
+.milo.uncanny::before,.milo.uncanny::after,
+.milo.uncanny-deep::before,.milo.uncanny-deep::after,
+.milo.uncanny-final::before,.milo.uncanny-final::after{display:none!important}
+body[data-milo-day="4"] #milo{
+ background-image:url('assets/milo/glitch.png');background-size:600% 200%!important;
+ background-position:0% 50%;filter:none;mix-blend-mode:normal;
+ animation:teammate-glitch 10s steps(1,end) infinite;
 }
-.milo.uncanny::after,.milo.uncanny-deep::after,.milo.uncanny-final::after{
- content:"";position:absolute;left:47%;top:56%;width:13%;height:3%;
- background:#322332;border-bottom:2px solid #725344;pointer-events:none;
+@keyframes teammate-glitch{
+ 0%,94%,100%{background-position:0% 50%}
+ 95%{background-position:20% 50%}
+ 96%{background-position:40% 50%}
+ 97%{background-position:60% 50%}
+ 98%{background-position:80% 50%}
+ 99%{background-position:100% 50%}
 }
-.milo.uncanny-deep::before{height:8%;background:#190f20;box-shadow:23px 2px #190f20}
-.milo.uncanny-deep::after{height:7%;width:17%;left:45%;border-radius:0 0 40% 40%}
-.milo.uncanny-final::before{height:11%;background:#170f1b;box-shadow:23px -2px #170f1b}
-.milo.uncanny-final::after{height:12%;width:19%;left:44%;background:#170f1b;border-radius:0 0 45% 45%}
+@media(prefers-reduced-motion:reduce){body[data-milo-day="4"] #milo{animation:none}}
