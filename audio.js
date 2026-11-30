@@ -38,6 +38,7 @@ function fadeTo(audio, targetVolume, duration = 1800) {
 }
 
 function playBGMForDay(day) {
+ document.body.dataset.miloDay=String(day);
     // Day 5 开始切换为阴暗 UI
 document.body.classList.toggle('horror-mode', day >= 5);
 

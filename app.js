@@ -484,3 +484,31 @@ $('#task-files').onclick=()=>openFolder(currentApp);$('#start-button').onclick=(
 $('#open-goal').onclick=()=>toast(`今日目标：释放 ${storyDays[day].goal} 单位，目前 ${released} 单位。`);
 $('#minimize-folder').onclick=$('#close-folder').onclick=()=>{folder.hidden=true;$('#desktop-intro').classList.remove('hidden-intro');suggestNextFile()};
 updateIntro();render();
+
+// Preparing deletion returns to the desktop with a draggable virtual file.
+const feedingCard=document.createElement('button');
+feedingCard.className='desktop-feed-file';feedingCard.draggable=true;feedingCard.hidden=true;
+feedingCard.setAttribute('aria-label','待喂食文件 / File ready to feed');
+document.querySelector('.desktop').append(feedingCard);
+const mouth=document.createElement('span');mouth.className='milo-open-mouth';mouth.setAttribute('aria-hidden','true');miloHome.style.position='relative';miloHome.append(mouth);
+let pendingMeal=null;
+function waitForMeal(file){
+ if(!file||states[key(file)]!=='ready')return;
+ pendingMeal=file;folder.hidden=true;dialog.hidden=true;returnMiloHome();
+ feedingCard.textContent='▤ '+file[0]+'  → Milo';feedingCard.hidden=false;
+ target.classList.add('waiting-for-food');
+ talk(gameLanguage==='zh'?'喂给我吧。把这个文件拖到我的嘴边。':'Feed me. Drag that file into my box.','eat');
+}
+feedingCard.addEventListener('dragstart',event=>{if(!pendingMeal)return;event.dataTransfer.setData('text/plain',pendingMeal[0]);target.classList.add('drag-over')});
+feedingCard.addEventListener('dragend',()=>target.classList.remove('drag-over'));
+feedingCard.onclick=()=>{if(pendingMeal)feed(pendingMeal)};
+const originalPrepare=$('#prepare-file').onclick;
+$('#prepare-file').onclick=()=>{const file=selected;originalPrepare();waitForMeal(file)};
+const originalImageDelete=imageDelete.onclick;
+imageDelete.onclick=()=>{const file=previewFile;originalImageDelete();waitForMeal(file)};
+const mealObserver=new MutationObserver(()=>{
+ if(pendingMeal&&states[key(pendingMeal)]!=='ready'){
+  pendingMeal=null;feedingCard.hidden=true;target.classList.remove('waiting-for-food');
+ }
+});
+mealObserver.observe(list,{childList:true});
