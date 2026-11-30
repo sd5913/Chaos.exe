@@ -2024,7 +2024,7 @@ body, button, input, textarea, select, h1, h2, h3 { font-family: 'Pixelify Sans'
 .desktop-feed-file{position:fixed;left:38%;top:62%;z-index:35;max-width:320px;padding:18px;background:#fff4ce;border:3px solid #536788;box-shadow:4px 4px 0 #28384855;cursor:grab;overflow-wrap:anywhere}
 .desktop-feed-file:active{cursor:grabbing}
 .milo-open-mouth{display:none;position:absolute;left:47%;top:53%;width:22px;height:29px;background:#241a26;border:3px solid #71503c;border-radius:45%;pointer-events:none;z-index:3}
-.waiting-for-food .milo-open-mouth{display:block;animation:mouth-breathe 1.6s ease-in-out infinite}
+.waiting-for-food .milo-open-mouth{display:none}
 .waiting-for-food{outline:2px dashed #7b8ba4;outline-offset:5px}
 body[data-milo-day="4"] #milo{animation:milo-fault 11s steps(1,end) infinite}
 body[data-milo-day="4"] .desktop{background-color:#8e9ead}
