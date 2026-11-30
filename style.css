@@ -2032,3 +2032,7 @@ body[data-milo-day="5"] #milo,body[data-milo-day="6"] #milo,body[data-milo-day="
 @keyframes mouth-breathe{50%{transform:scaleY(1.12)}}
 @keyframes milo-fault{0%,96%,100%{transform:none;filter:url(#milo-cutout)}97%{transform:translateX(2px);filter:url(#milo-cutout) grayscale(1) contrast(1.8)}98%{transform:translateX(-2px)}99%{transform:none}}
 @media(prefers-reduced-motion:reduce){#milo,.milo-open-mouth{animation:none!important}}
+
+.milo-dialogue-log{max-height:min(38vh,300px);overflow-y:auto;scrollbar-width:thin;overflow-wrap:anywhere}
+.milo-dialogue-log p{margin:0;padding:9px 0;line-height:1.65}
+.milo-dialogue-log p+p{border-top:1px dashed #78839655}

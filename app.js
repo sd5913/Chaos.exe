@@ -96,10 +96,10 @@ miloBubble.innerHTML='<span>MILO</span><p></p>';
 const miloHome = milo.parentElement;
 const companion = document.createElement('aside');
 companion.className = 'milo-companion'; companion.hidden = true;
-const dialogueNext = document.createElement('button');
-dialogueNext.type = 'button'; dialogueNext.className = 'milo-dialogue-next';
-dialogueNext.textContent = '继续聊 →';
-miloBubble.append(dialogueNext);
+const dialogueLog=document.createElement('div');
+dialogueLog.className='milo-dialogue-log';
+miloBubble.querySelector('p').replaceWith(dialogueLog);
+let dialogueTimer=null, dialogueGeneration=0;
 companion.append(miloBubble);
 document.body.append(companion);
 let dialogueLines = [], dialogueIndex = 0, companionAnchor = null, guideTarget = null;
@@ -142,19 +142,28 @@ function showCompanion(lines, anchor, host = document.body, uneasy = false) {
   companion.hidden = false; miloBubble.hidden = false;
   companion.classList.toggle('is-uneasy', uneasy);
   companion.append(milo); host.append(companion);
-  dialogueLines = lines; dialogueIndex = 0; companionAnchor = anchor;
+  clearTimeout(dialogueTimer); dialogueGeneration++; dialogueLog.replaceChildren();
+  dialogueLines = [...lines]; dialogueIndex = 0; companionAnchor = anchor;
   advanceDialogue(false);
 }
 function advanceDialogue(next = true) {
-  if(next) dialogueIndex = Math.min(dialogueIndex + 1, dialogueLines.length - 1);
-  const line = dialogueLines[dialogueIndex] || '';
-  miloBubble.querySelector('p').textContent = line;
-  dialogueNext.hidden = dialogueIndex >= dialogueLines.length - 1;
+  if(next) dialogueIndex++;
+  if(dialogueIndex>=dialogueLines.length||companion.hidden)return;
+  const line=dialogueLines[dialogueIndex];
+  const paragraph=document.createElement('p');paragraph.textContent=line;
+  dialogueLog.append(paragraph);
   talk(line, companion.classList.contains('is-uneasy') ? 'read' : 'happy');
   positionCompanion();
+  dialogueLog.scrollTop=dialogueLog.scrollHeight;
+  if(dialogueIndex<dialogueLines.length-1){
+    const generation=dialogueGeneration;
+    const displayed=typeof translateGameText==='function'?translateGameText(line):line;
+    const delay=Math.min(7500,Math.max(2400,displayed.length*65));
+    dialogueTimer=setTimeout(()=>{if(generation===dialogueGeneration)advanceDialogue()},delay);
+  }
 }
-dialogueNext.onclick = () => advanceDialogue();
 function returnMiloHome() {
+  clearTimeout(dialogueTimer); dialogueGeneration++;
   guideTarget?.classList.remove('milo-suggested'); guideTarget = null;
   companion.hidden = true; miloBubble.hidden = true;
   miloHome.append(milo); document.body.append(companion);
