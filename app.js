@@ -266,10 +266,7 @@ const duplicateImages = {
 };
 const travelImages = {
   'hotel_order_san_francisco.png': {src:'assets/day1/day1_hotel_itinerary.png', label:'旧金山酒店订单'},
-  'flight_ticket_chicago_boston.png': {src:'assets/day1/day1-机票1.png', label:'芝加哥至波士顿机票'},
-  'flight_ticket_new_york_san_francisco.png': {src:'assets/day1/day1-机票2.png', label:'纽约至旧金山机票'},
-  'taxi_receipt_boston.png': {src:'assets/day1/day1_taxi_boston.png', label:'波士顿出租车发票'},
-  'taxi_receipt_san_francisco.png': {src:'assets/day1/day1_taxi_san_francisco.png', label:'旧金山出租车发票'}
+  'flight_ticket_new_york_san_francisco.png': {src:'assets/day1/day1-机票2.png', label:'纽约至旧金山机票'}
 };
 const dayTwoImages = {
   'rent_overdue.png': {src:'assets/day2/rent_overdue.png', label:'房租逾期通知'},

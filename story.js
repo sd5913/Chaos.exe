@@ -1,11 +1,10 @@
 // Seven days of fictional files. File sizes are game units, not real storage.
 const storyDays = [
- {goal:5,files:[
+ {goal:16,files:[
  ['browser_cache_01.tmp',8,'BROWSER CACHE\nCached items: 126\nLast updated: 164 days ago\nStatus: Outdated'],
  ['duplicate_screenshots.zip',12,'DUPLICATE SCREENSHOTS\ndesktop_01.png\ndesktop_01_copy.png\nloading_screen.png\nloading_screen_copy.png\ncoffee_blurry.jpg'],
- ['MILO_README.txt',3,'MILO v1.0\nA small friend for a messy desktop.\n\nMilo can find duplicates, suggest cleanup and remember your preferences.\nCreated by: E. Vale'],
  ['job_application_v3.docx',5,'JOB APPLICATION\nName: Eris Vale\nPrevious employer: Lumen Data\nPosition: Data Technician\nSkills: data processing, scripting, system maintenance\nReason for leaving: __________'],
- ['travel_archive.zip',12,'TRAVEL ARCHIVE\nhotel_order_san_francisco.png\nflight_ticket_chicago_boston.png\nflight_ticket_new_york_san_francisco.png\ntaxi_receipt_boston.png\ntaxi_receipt_san_francisco.png','A booking page flashes. Someone clicks CONFIRM BOOKING.'] ]},
+ ['travel_archive.zip',12,'TRAVEL ARCHIVE\nhotel_order_san_francisco.png\nflight_ticket_new_york_san_francisco.png','A booking page flashes. Someone clicks CONFIRM BOOKING.'] ]},
  {goal:8,files:[
  ['dismissal_notice.pdf',4,'NOTICE OF TERMINATION\nLumen Data — Human Resources\nEmployee: Eris Vale\n\nFollowing an investigation into the unauthorised disclosure of company information, your employment has been terminated. Your access has been revoked.'],
  ['company_rules_signed.pdf',4,'COMPANY RULES / SIGNED COPY\nLumen Data\nInternal operating procedures and company regulations.'],
