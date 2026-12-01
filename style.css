@@ -2015,3 +2015,106 @@ body.horror-mode #task-files[aria-pressed="true"] {
   color: #344C68 !important;
   background-color: #C4D0D6 !important;
 }
+/* Pixel typography and day-dependent companion animation. */
+.milo-bubble .dialogue-line { overflow-wrap: anywhere; }
+@font-face { font-family: 'Fusion Pixel'; src: url('assets/fonts/fusion/fusion-pixel-12px-monospaced-zh_hans.ttf.woff2') format('woff2'); font-display: swap; }
+body, body * { font-family: 'Fusion Pixel', 'SimSun', monospace !important; -webkit-font-smoothing: none; }
+.dialogue-line { display: block; margin-top: 10px; color: inherit !important; font-size: inherit !important; letter-spacing: normal !important; animation: dialogue-arrive .3s steps(4); }
+.milo-companion .milo-bubble { max-height: 45vh; overflow-y: auto; }
+@keyframes dialogue-arrive { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+
+.milo.peek { background-position: 100% 0; animation: desktop-peek 1.8s steps(5); }
+.milo.wave { background-position: 50% 0; animation: desktop-peek 1s steps(5) 2 alternate; }
+.milo.sleepy { background-position: 0 100%; animation: desktop-peek 3s steps(4); }
+@keyframes desktop-peek { 50% { transform: translateY(-8px) rotate(8deg); } }
+
+
+
+body.system-glitch .desktop { animation: system-fault .22s steps(2) 2; }
+body.system-glitch .desktop::after { content: 'SIGNAL LOST / 0x04'; position: fixed; inset: 38% 0 auto; background: #191324; color: #d7eddd; z-index: 9999; pointer-events: none; padding: 12px; letter-spacing: 12px; }
+@keyframes system-fault { 0%,100% { transform: none; } 30% { transform: translateX(-4px); filter: hue-rotate(75deg); } 65% { transform: translateX(5px) skewX(.5deg); } }
+
+@media(prefers-reduced-motion:reduce) { .milo, .milo::after, .dialogue-line, body.system-glitch .desktop { animation: none !important; } body.system-glitch .desktop::after { display: none; } }
+.milo-bubble .dialogue-line { line-height: 1.7; }
+
+@media(prefers-reduced-motion:reduce) { .milo.waiting, .milo.waiting::after { animation: none !important; } }
+/* Original team animation frames share the same renderer in every Milo view. */
+#milo.milo { background-image: none !important; filter: none !important; mix-blend-mode: normal !important; animation: none !important; }
+#milo.milo::after { display: none !important; }
+#milo canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+body[data-day="5"] #milo.waiting canvas, body[data-day="5"] #milo.eat canvas { filter: saturate(.7) brightness(.9); }
+body[data-day="6"] #milo.waiting canvas, body[data-day="7"] #milo.waiting canvas, body[data-day="6"] #milo.eat canvas, body[data-day="7"] #milo.eat canvas { filter: saturate(.4) brightness(.8); }
+.gallery-nav { display: flex; justify-content: center; align-items: center; gap: 16px; padding: 10px; flex-shrink: 0; }
+.gallery-nav[hidden] { display: none; }
+.gallery-nav span { min-width: 65px; text-align: center; }
+.archive-entry.is-viewed::before { content: '✓ '; }
+.archive-entry.is-viewed { background: #dfebd4; }
+#dialog-text audio { display: block; width: 100%; margin-top: 16px; }
+#milo[data-sprite="eat"] canvas, #milo[data-sprite="happy"] canvas, #milo[data-sprite="sleepy"] canvas { filter: url(#sprite-paper-cutout); }
+body[data-day="5"] #milo[data-sprite="eat"] canvas { filter: url(#sprite-paper-cutout) saturate(.7) brightness(.9); }
+body[data-day="6"] #milo[data-sprite="eat"] canvas, body[data-day="7"] #milo[data-sprite="eat"] canvas { filter: url(#sprite-paper-cutout) saturate(.4) brightness(.8); }
+/* Keep image controls clear of the character's bottom dialogue. */
+.image-viewer { overflow: visible; max-height: calc(100dvh - 144px); margin-top: 16px; margin-bottom: 112px; }
+.image-viewer[open] { display: flex; flex-direction: column; }
+.image-viewer .image-viewer-page { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.image-viewer .archive-image { max-height: calc(100dvh - 196px); }
+.file-image-viewer .archive-image { max-height: calc(100dvh - 244px); }
+.image-viewer.pdf-viewer { max-height: calc(100dvh - 144px); }
+.image-viewer.pdf-viewer .archive-image { max-height: none; }
+.image-viewer .gallery-nav { position: static; display: block; padding: 0; height: 0; pointer-events: none; }
+.gallery-nav button { position: fixed; top: var(--gallery-center, 50vh); transform: translateY(-50%); width: 48px; min-height: 60px; padding: 8px 4px; background: #fff4c5; color: #294e7d; border: 2px solid #5b7498; box-shadow: 3px 3px 0 #1d365e66; z-index: 65; pointer-events: auto; font-size: 0; }
+.gallery-nav button:first-child { left: var(--gallery-left, 12px); }
+.gallery-nav button:last-child { left: var(--gallery-right, calc(100vw - 60px)); }
+.gallery-nav button:first-child::after { content: '❮'; font-size: 26px; }
+.gallery-nav button:last-child::after { content: '❯'; font-size: 26px; }
+.gallery-nav button:disabled { opacity: .4; cursor: default; }
+.gallery-nav span { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); background: #fff7df; color: #31517c; border: 1px solid #7187a8; padding: 6px 12px; z-index: 50; }
+.transcript-toggle { position: fixed; top: 16px; left: 16px; z-index: 80; background: #f9d66e; color: #253f65; border-color: #fff4c9 #786344 #786344 #fff4c9; box-shadow: 3px 3px 0 #1c355e77; font-size: 15px; font-weight: bold; padding: 11px 18px; }
+.transcript-toggle[aria-expanded="true"] { background: #fff0b5; }
+.image-viewer .asset-transcript { position: fixed; top: 72px; left: 16px; width: min(330px, calc(100vw - 32px)); max-height: calc(100dvh - 220px); padding: 0; overflow: auto; white-space: normal; border: 2px solid #6982a3; background: #fff9e9; color: #293e5c; box-shadow: 5px 5px 0 #172c4b88; z-index: 75; }
+.transcript-title { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; background: #3b5887; color: white; }
+.asset-transcript p { padding: 14px 16px; margin: 0; white-space: pre-line; overflow-wrap: anywhere; font-size: 15px; line-height: 1.8; }
+@media(max-width:600px) { .gallery-nav button { width: 38px; min-height: 52px; } .transcript-toggle { top: 8px; left: 8px; font-size: 12px; padding: 9px 12px; } .image-viewer .asset-transcript { left: 8px; top: 58px; } }
+/* Center the image while reserving room for the bottom character dialogue. */
+.image-viewer { top: 0; bottom: 80px; margin-top: auto; margin-bottom: auto; max-height: calc(100dvh - 192px); }
+.image-viewer .archive-image { max-height: calc(100dvh - 240px); }
+.file-image-viewer .archive-image { max-height: calc(100dvh - 288px); }
+.image-viewer.pdf-viewer { max-height: calc(100dvh - 192px); }
+.image-viewer.pdf-viewer .archive-image { max-height: none; }
+/* The final evidence exists beyond the apparently completed storage target. */
+.finale-window { width: min(1080px, calc(100vw - 32px)); max-width: none; height: min(820px, calc(100dvh - 48px)); max-height: none; padding: 0; border: 3px solid #8493a6; background: #ebe4cf; color: #28384f; box-shadow: 8px 8px 0 #090b1477; overflow: visible; }
+.finale-window::backdrop { background: #0c1122ed; }
+.finale-window .window-title { padding: 10px 14px; background: #33394c; color: #f0dec1; }
+.finale-layout { display: grid; grid-template-columns: 250px minmax(0,1fr); height: calc(100% - 40px); }
+.finale-side { padding: 24px 18px; border-right: 2px solid #afa68c; background: #d4cbb6; display: flex; flex-direction: column; align-items: center; }
+#finale-milo { display: grid; place-items: center; width: 210px; height: 240px; }
+.finale-meter { border: 2px solid #77745e; background: #bfcda9; padding: 14px 18px; color: #344c3a; }
+.finale-caption { white-space: pre-line; font-size: 13px; line-height: 1.9; }
+.finale-main { min-width: 0; min-height: 0; display: flex; flex-direction: column; padding: 26px; }
+.finale-label { font-size: 11px; letter-spacing: .08em; color: #785348; }
+.finale-main h2 { font-size: clamp(22px,3vw,32px); margin: 14px 0 20px; overflow-wrap: anywhere; }
+.finale-content { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding-right: 8px; }
+.finale-content p { font-size: 16px; line-height: 1.9; white-space: pre-line; margin: 14px 0 22px; }
+.finale-content pre { font-size: 12px; line-height: 1.9; padding: 18px; background: #242b38; color: #e3d6af; overflow-x: auto; }
+.finale-milo-line { border-left: 4px solid #885c54; padding: 12px 16px; background: #ded1ba; }
+.finale-inner { padding: 14px 16px; background: #faf4df; border: 1px solid #b5a385; color: #4c5361; }
+.finale-actions { padding-top: 18px; display: flex; flex-wrap: wrap; gap: 12px; flex-shrink: 0; }
+.finale-actions button { white-space: normal; line-height: 1.6; }
+#erase-final-evidence { color: #783738; border-color: #fff0d8 #783738 #783738 #fff0d8; }
+.finale-flashback { margin: 0 0 18px; padding: 8px; background: #b3a38b; animation: memory-surface .7s steps(7); }
+.finale-flashback img { display: block; width: 100%; height: 210px; object-fit: contain; background: #272a32; filter: sepia(.18); }
+.finale-flashback figcaption { font-size: 12px; padding: 8px 4px 2px; }
+@keyframes memory-surface { from { opacity: .15; filter: blur(6px); } to { opacity: 1; filter: none; } }
+.screen-swallow { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; overflow: hidden; background: #14121ba8; }
+.swallow-avatar { position: relative; width: min(420px,60vw); height: min(420px,60vw); animation: milo-approaches 4s ease-in forwards; }
+.swallow-avatar #milo { width: 100%; height: 100%; }
+.swallow-mouth { position: absolute; left: 40%; top: 65%; width: 20%; height: 24%; background: #09070d; border: 5px solid #6b3443; border-radius: 42%; transform-origin: center; z-index: 2; animation: consume-screen 4s cubic-bezier(.65,0,.45,1) forwards; }
+.swallow-mouth::before { content: ''; position: absolute; left: 7%; right: 7%; top: 4%; height: 18%; background: repeating-linear-gradient(90deg,#e7d7b1 0 12%,transparent 12% 17%); clip-path: polygon(0 0,100% 0,100% 40%,90% 100%,80% 40%,70% 100%,60% 40%,50% 100%,40% 40%,30% 100%,20% 40%,10% 100%,0 40%); }
+.screen-swallow>p { position: fixed; bottom: 18%; left: 0; right: 0; text-align: center; z-index: 5; color: #d4bdc4; font-size: 13px; opacity: 0; animation: erased-message 4.2s forwards; }
+@keyframes milo-approaches { 0%,15% { transform: scale(.8); } 70%,100% { transform: scale(2); } }
+@keyframes consume-screen { 0% { transform: scaleY(.2); } 18% { transform: scale(1); } 45% { transform: scale(2); } 90%,100% { transform: scale(90); border-width: 0; } }
+@keyframes erased-message { 0%,78% { opacity: 0; } 90%,100% { opacity: 1; } }
+@media(max-width:700px) { .finale-layout { grid-template-columns: 110px minmax(0,1fr); } .finale-side { padding: 12px 6px; } #finale-milo { width: 95px; height: 130px; } #finale-milo #milo { width: 95px; height: 95px; } .finale-meter { padding: 8px; font-size: 10px; } .finale-caption { font-size: 10px; } .finale-main { padding: 16px 12px; } .finale-content p { font-size: 13px; } .finale-flashback img { height: 150px; } .finale-actions { gap: 8px; } .finale-actions button { font-size: 12px; padding: 8px; } }
+@media(prefers-reduced-motion:reduce) { .finale-flashback { animation: none; } .swallow-avatar,.swallow-mouth { animation: none; } .screen-swallow { background: #09070d; } }
+body[data-day="4"] #milo[data-sprite="eat"] canvas { filter: url(#sprite-paper-cutout) saturate(.8) brightness(.95); }
