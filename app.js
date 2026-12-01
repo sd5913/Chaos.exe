@@ -5,7 +5,7 @@ const complete = $('#complete-backdrop'), nextButton = $('#restart');
 let day = 0, released = 0, selected = null, finished = false, toastTimer;
 let states = {}, memories = new Set(), viewed = new Set();
 let currentApp = 'My Files';
-function hasReviewed(file){return viewed.has(key(file)) || states[key(file)]==='eaten';}
+function hasReviewed(file){return viewed.has(key(file))||states[key(file)]==='eaten';}
 function fileApp(file) {
   const name=file[0].toLowerCase();
   if (/browser|search_history|map_cache|widget|\.eml$/.test(name)) return 'Internet Explorer';
@@ -25,7 +25,8 @@ finishDay.style.marginTop = '10px'; $('#goal-card').append(finishDay);
 finishDay.onclick = () => {
   if (released < storyDays[day].goal) return;
   const unread = storyDays[day].files.filter(file => !hasReviewed(file));
-  if (unread.length) { toast(`请先查看今天的全部文件，还剩 ${unread.length} 个未查看。`); return; }
+  if (day > 0 && unread.length) { toast(`请先查看今天的全部文件，还剩 ${unread.length} 个未查看。`); return; }
+  if(day === 6) { window.beginFinale?.(); return; }
   finished = true; showCompletion();
 };
 const greetings = [
@@ -97,13 +98,14 @@ miloBubble.innerHTML='<span>MILO</span><p></p>';
 const miloHome = milo.parentElement;
 const companion = document.createElement('aside');
 companion.className = 'milo-companion'; companion.hidden = true;
-const dialogueLog=document.createElement('div');
-dialogueLog.className='milo-dialogue-log';
-miloBubble.querySelector('p').replaceWith(dialogueLog);
-let dialogueTimer=null, dialogueGeneration=0;
+const dialogueNext = document.createElement('button');
+dialogueNext.type = 'button'; dialogueNext.className = 'milo-dialogue-next';
+dialogueNext.textContent = '听下一句 ↓';
+miloBubble.append(dialogueNext);
 companion.append(miloBubble);
 document.body.append(companion);
 let dialogueLines = [], dialogueIndex = 0, companionAnchor = null, guideTarget = null;
+let dialogueTimer;
 const nestedViewed = new Set();
 let dayFiveRefusals = 0;
 const dayFiveEvidence = new Set(['payment_01_20081124.png', 'payment_02_20081127.png', 'payment_03_20081202.png', 'cybercrime_news_report.pdf', 'bank_security_alert.eml']);
@@ -137,34 +139,35 @@ function positionCompanion() {
   const left = guideTarget ? rect.right + 12 : rect.left - 218;
   companion.style.left = Math.max(8, Math.min(innerWidth - 218, left)) + 'px';
   companion.style.top = Math.max(12, Math.min(innerHeight - companion.offsetHeight - 52, rect.top + (guideTarget ? 0 : 24))) + 'px';
+  if(imageViewer.open) positionTranscript();
 }
 function showCompanion(lines, anchor, host = document.body, uneasy = false) {
+  clearTimeout(dialogueTimer);
   guideTarget?.classList.remove('milo-suggested'); guideTarget = null;
   companion.hidden = false; miloBubble.hidden = false;
   companion.classList.toggle('is-uneasy', uneasy);
   companion.append(milo); host.append(companion);
-  clearTimeout(dialogueTimer); dialogueGeneration++; dialogueLog.replaceChildren();
-  dialogueLines = [...lines]; dialogueIndex = 0; companionAnchor = anchor;
+  dialogueLines = lines; dialogueIndex = 0; companionAnchor = anchor;
+  miloBubble.querySelector('p').replaceChildren();
   advanceDialogue(false);
 }
 function advanceDialogue(next = true) {
-  if(next) dialogueIndex++;
-  if(dialogueIndex>=dialogueLines.length||companion.hidden)return;
-  const line=dialogueLines[dialogueIndex];
-  const paragraph=document.createElement('p');paragraph.textContent=line;
-  dialogueLog.append(paragraph);
+  if(next) dialogueIndex = Math.min(dialogueIndex + 1, dialogueLines.length - 1);
+  const line = dialogueLines[dialogueIndex] || '';
+  clearTimeout(dialogueTimer);
+  const paragraph = document.createElement('span');
+  paragraph.className = 'dialogue-line'; paragraph.textContent = line;
+  miloBubble.querySelector('p').append(paragraph);
+  dialogueNext.hidden = true;
   talk(line, companion.classList.contains('is-uneasy') ? 'read' : 'happy');
   positionCompanion();
-  dialogueLog.scrollTop=dialogueLog.scrollHeight;
-  if(dialogueIndex<dialogueLines.length-1){
-    const generation=dialogueGeneration;
-    const displayed=typeof translateGameText==='function'?translateGameText(line):line;
-    const delay=Math.min(7500,Math.max(2400,displayed.length*65));
-    dialogueTimer=setTimeout(()=>{if(generation===dialogueGeneration)advanceDialogue()},delay);
+  if(dialogueIndex < dialogueLines.length - 1) {
+    dialogueTimer = setTimeout(() => advanceDialogue(), Math.max(2200, line.length * 100));
   }
 }
+dialogueNext.onclick = () => advanceDialogue();
 function returnMiloHome() {
-  clearTimeout(dialogueTimer); dialogueGeneration++;
+  clearTimeout(dialogueTimer);
   guideTarget?.classList.remove('milo-suggested'); guideTarget = null;
   companion.hidden = true; miloBubble.hidden = true;
   miloHome.append(milo); document.body.append(companion);
@@ -175,9 +178,8 @@ function suggestNextFile(completedArchive = false) {
   returnMiloHome();
   if(finished || !storyOverlay.hidden) return;
   if(storyDays[day].files.some(file => states[key(file)] === 'ready')) return;
-  const appComplete = storyDays[day].files.filter(f => fileApp(f) === currentApp).every(f => hasReviewed(f));
-  if(!completedArchive && !appComplete) return;
-  const next = storyDays[day].files.find(f => !hasReviewed(f) && states[key(f)] !== 'eaten');
+  const pending = storyDays[day].files.filter(f => !hasReviewed(f) && states[key(f)] !== 'eaten');
+  const next = pending.find(f => fileApp(f) === currentApp) || pending[0];
   if(!next) return;
   const app = fileApp(next);
   let anchor = app === currentApp && !folder.hidden ? [...list.querySelectorAll('.file-row')].find(row => row.dataset.fileName === next[0]) : null;
@@ -205,7 +207,7 @@ function reactToRetainedEvidence(file) {
 function afterFileExit(file, completedArchive = false, wasViewed = true) {
   returnMiloHome();
   if(file && states[key(file)] === 'ready') {
-    talk('我等着你。把准备删除的文件拖给我吧。');
+    waitForFood();
     return;
   }
   if(day === 4 && file && wasViewed && dayFiveEvidence.has(file[0]) && states[key(file)] !== 'eaten') {
@@ -223,15 +225,56 @@ function updateIntro(){
 }
 function talk(text, mood='idle') {
   speech.textContent = text;
-  // One shared sprite moves between desktop and documents. Always derive its
-  // expression from the story day, including when dialogue requests happy.
-  const expression=day>=4 ? (day>=6?'uncanny-final':day>=5?'uncanny-deep':'uncanny') : mood;
-  milo.className='milo '+expression;
-  milo.setAttribute('aria-label',day>=4?(gameLanguage==='zh'?'Milo：逐渐异化的表情':'Milo: an increasingly uncanny expression'):(gameLanguage==='zh'?'桌宠 Milo':'Milo'));
+  milo.className = 'milo ' + (day >= 4 && mood === 'happy' ? 'read' : mood);
+  milo.dataset.corruption = String(Math.max(0, day - 2));
+  milo.setAttribute('aria-label', day >= 3 ? `Milo：异常阶段 ${day - 2}` : '桌宠 Milo');
+}
+let feedingSequence = 0;
+let lastFoodLine = '', lastFedLine = '';
+function variedLine(lines, previous) {
+  const choices = lines.filter(line => line !== previous);
+  return choices[Math.floor(Math.random() * choices.length)];
+}
+function waitForFood() {
+  returnMiloHome();
+  folder.hidden = true;
+  $('#desktop-intro').classList.add('hidden-intro');
+  const ready=storyDays[day].files.find(f=>states[key(f)]==='ready');
+  desktopMeal.hidden=!ready;desktopMeal.textContent=ready?'▤ '+ready[0]+' → Milo':'';
+  const lines = day >= 4
+    ? ['看起来很美味。快喂给我。', '快让我尝尝吧。别让我等太久。', '这一份……我已经等很久了。', '把它拖过来，我会吃得干干净净。']
+    : ['看起来很美味！把它拖给我吧。', '快让我尝尝吧！啊——', '这一份闻起来不错，我已经准备好啦！', '肚子咕咕叫了，把文件喂给我吧！'];
+  lastFoodLine = variedLine(lines, lastFoodLine);
+  talk(lastFoodLine, 'waiting');
+}
+function guideAfterFeeding(file) {
+  const files = storyDays[day].files;
+  const index = files.indexOf(file);
+  const ordered = [...files.slice(index + 1), ...files.slice(0, index)];
+  const local = ordered.filter(f => fileApp(f) === currentApp && states[key(f)] !== 'eaten');
+  const next = local.find(f => !hasReviewed(f))
+    || local.find(f => states[key(f)] === 'ready')
+    || ordered.find(f => states[key(f)] === 'ready')
+    || ordered.find(f => !hasReviewed(f) && states[key(f)] !== 'eaten');
+  if(!next) { talk(day >= 4 ? '吃干净了。去看看清理目标。' : '谢谢款待！去看看今天的清理目标吧。'); return; }
+  const app = fileApp(next);
+  guideTarget?.classList.remove('milo-suggested');
+  guideTarget = app === currentApp && !folder.hidden
+    ? [...list.querySelectorAll('.file-row')].find(row => row.dataset.fileName === next[0])
+    : app === 'My Files' ? $('#open-folder') : [...document.querySelectorAll('.decorative-icon')].find(icon => icon.querySelectorAll('span')[1].textContent.trim() === app);
+  guideTarget?.classList.add('milo-suggested');
+  if(states[key(next)] === 'ready') { waitForFood(); return; }
+  const message = app === currentApp ? '接下来打开 ' + next[0] + ' 看看吧，我在这里陪你。' : '接下来去 ' + app + ' 打开 ' + next[0] + ' 吧。';
+  if(app !== currentApp && guideTarget) {
+    const anchor = guideTarget;
+    showCompanion([message], anchor);
+    guideTarget = anchor; anchor.classList.add('milo-suggested'); positionCompanion();
+  } else talk(message);
 }
 function toast(text) { const el=$('#toast'); el.textContent=text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3500); }
 function key(file) { return day + ':' + file[0]; }
 function render() {
+  document.body.dataset.day = String(day + 1);
   const current=storyDays[day]; list.innerHTML='';
   document.querySelector('.menu-day').textContent=`DAY ${String(day+1).padStart(2,'0')}`;
   document.querySelector('.desktop-label b').textContent=`DAY ${String(day+1).padStart(2,'0')} • 09:14 AM`;
@@ -264,7 +307,7 @@ function render() {
   $('#goal-percentage').textContent=pct+'%'; $('#released').textContent=released;
   document.querySelector('.goal-bottom span:first-child').innerHTML=`释放 <strong id="released">${released}</strong> / ${current.goal} 单位`;
   const unreadCount=current.files.filter(file=>!hasReviewed(file)).length;
-  $('#remaining').textContent=released>=current.goal?(unreadCount?`目标已达成 · 还需查看 ${unreadCount} 个文件`:'目标已达成 · 文件已全部查看'):`还需 ${current.goal-released} 单位 · 未查看 ${unreadCount} 个`;
+  $('#remaining').textContent=released>=current.goal?(day === 0 ? '目标已达成 · 可以完成当天' : unreadCount?`目标已达成 · 还需查看 ${unreadCount} 个文件`:'目标已达成 · 文件已全部查看'):`还需 ${current.goal-released} 单位 · 未查看 ${unreadCount} 个`;
   $('#progress-bar').style.width=pct+'%';
   finishDay.hidden=released<current.goal;
 }
@@ -274,7 +317,7 @@ const duplicateImages = {
 };
 const travelImages = {
   'hotel_order_san_francisco.png': {src:'assets/day1/day1_hotel_itinerary.png', label:'旧金山酒店订单'},
-  'flight_ticket_new_york_san_francisco.png': {src:'assets/day1/day1-机票2.png', label:'纽约至旧金山机票'}
+  'flight_ticket_new_york_san_francisco.png': {src:'assets/day1/day1-机票2.png', label:'纽约至旧金山机票'},
 };
 const dayTwoImages = {
   'rent_overdue.png': {src:'assets/day2/rent_overdue.png', label:'房租逾期通知'},
@@ -290,10 +333,33 @@ const dayFiveImages = {
 };
 function fileImage(file) {
   if(day === 1) return dayTwoImages[file[0]];
+  if(day === 2 && file[0] === 'map_cache.bin') return {src:'assets/day3/map_cache.svg', label:'缓存地图 / NY-084'};
   if(day === 2 && file[0] === 'address_records.png') return {src:'assets/day3/address_records.png', label:'身份与账户登记表'};
   if(day === 3 && file[0] === 'client_requests.pdf') return {src:'assets/day4/client_requests.png', label:'客户请求', format:'pdf'};
   if(day === 4) return dayFiveImages[file[0]];
   return null;
+}
+function archiveImages(file) {
+  if(day !== 0 || !file) return null;
+  return file[0] === 'travel_archive.zip' ? travelImages : file[0] === 'duplicate_screenshots.zip' ? duplicateImages : null;
+}
+function archiveUnread(file) {
+  const images = archiveImages(file);
+  return images ? Object.values(images).filter(image => !nestedViewed.has(key(file) + ':' + image.src)).length : 0;
+}
+function requireArchiveRead(file) {
+  const unread = archiveUnread(file);
+  if(unread) { toast('请先看完文件夹中的全部图片，还有 ' + unread + ' 张未查看。'); return false; }
+  return true;
+}
+function updateArchiveProgress() {
+  if(!selected || !archiveImages(selected)) return;
+  const unread = archiveUnread(selected);
+  $('#prepare-file').disabled = unread > 0;
+  $('#prepare-file').textContent = unread ? '还有 ' + unread + ' 张图片未查看' : '准备删除整个文件夹';
+  document.querySelectorAll('.archive-entry').forEach(entry => {
+    entry.classList.toggle('is-viewed', nestedViewed.has(key(selected) + ':' + entry.dataset.src));
+  });
 }
 const imageViewer = document.createElement('dialog');
 imageViewer.className = 'image-viewer';
@@ -305,9 +371,70 @@ imageActions.className = 'image-viewer-actions';
 imageActions.hidden = true;
 imageActions.innerHTML = '<button type="button" class="button secondary">保留文件</button><button type="button" class="button primary">准备删除</button>';
 imageViewer.append(imageActions);
-const assetTranscript=document.createElement('details');assetTranscript.className='asset-transcript';assetTranscript.hidden=true;
-assetTranscript.innerHTML='<summary>中文释文</summary><p></p>';imageActions.before(assetTranscript);
-let previewFile = null, imageRequest = 0, previewWasViewed = false;
+const galleryNav = document.createElement('nav');
+galleryNav.className = 'gallery-nav'; galleryNav.hidden = true;
+galleryNav.innerHTML = '<button type="button" class="button secondary" aria-label="上一张图片">← 上一张</button><span aria-live="polite"></span><button type="button" class="button secondary" aria-label="下一张图片">下一张 →</button>';
+imageActions.before(galleryNav);
+let galleryArchive = null, galleryIndex = 0, galleryItems = [];
+function imageGallery(file, archive) {
+  if(archive) return Object.values(archiveImages(archive) || {}).map(image => ({image, file:null, archive}));
+  if(!file) return [];
+  const files = storyDays[day].files.filter(f => fileApp(f) === fileApp(file) && states[key(f)] !== 'eaten');
+  return files.every(f => fileImage(f)) ? files.map(f => ({image:fileImage(f),file:f,archive:null})) : [];
+}
+const [galleryPrevious, galleryNext] = galleryNav.querySelectorAll('button');
+function moveGallery(direction) {
+  const index = galleryIndex + direction;
+  if(index < 0 || index >= galleryItems.length) return;
+  const item = galleryItems[index];
+  openImage(item.image, item.file, item.archive);
+}
+galleryPrevious.onclick = () => moveGallery(-1);
+galleryNext.onclick = () => moveGallery(1);
+imageViewer.addEventListener('keydown', event => {
+  if(galleryNav.hidden || !['ArrowLeft','ArrowRight'].includes(event.key)) return;
+  event.preventDefault(); moveGallery(event.key === 'ArrowLeft' ? -1 : 1);
+});
+const assetTranscript=document.createElement('aside');assetTranscript.className='asset-transcript';assetTranscript.hidden=true;
+assetTranscript.id='asset-transcript';
+assetTranscript.setAttribute('role','region');assetTranscript.setAttribute('aria-label','中文释文');
+assetTranscript.innerHTML='<div class="transcript-title"><strong>中文释文</strong><button type="button" class="window-control" aria-label="关闭中文释文">×</button></div><p></p>';
+const transcriptToggle=document.createElement('button');
+transcriptToggle.type='button';transcriptToggle.className='button transcript-toggle';transcriptToggle.hidden=true;
+transcriptToggle.textContent='▤ 中文释文';transcriptToggle.setAttribute('aria-controls','asset-transcript');
+transcriptToggle.setAttribute('aria-expanded','false');
+imageActions.before(transcriptToggle,assetTranscript);
+function closeTranscript() {
+  assetTranscript.hidden=true;transcriptToggle.setAttribute('aria-expanded','false');
+}
+transcriptToggle.onclick=()=>{
+  assetTranscript.hidden=!assetTranscript.hidden;
+  transcriptToggle.setAttribute('aria-expanded',String(!assetTranscript.hidden));
+  positionTranscript();
+};
+assetTranscript.querySelector('button').onclick=()=>{closeTranscript();transcriptToggle.focus();};
+function positionTranscript() {
+  if(!imageViewer.open || assetTranscript.hidden) return;
+  const companionBottom = companion.hidden ? 210 : companion.getBoundingClientRect().bottom;
+  const top = companionBottom + 20;
+  assetTranscript.style.top=`${top}px`;
+  assetTranscript.style.maxHeight=`${Math.max(70,innerHeight-top-120)}px`;
+}
+companion.addEventListener('transitionend',positionTranscript);
+new ResizeObserver(positionTranscript).observe(companion);
+function positionImageControls() {
+  if(!imageViewer.open) return;
+  const rect=imageViewer.querySelector('.image-viewer-page').getBoundingClientRect();
+  transcriptToggle.style.top=`${rect.top+10}px`;
+  transcriptToggle.style.left=`${rect.left+10}px`;
+  galleryNav.style.setProperty('--gallery-center',`${rect.top+rect.height/2}px`);
+  galleryNav.style.setProperty('--gallery-left',`${Math.max(8,rect.left-62)}px`);
+  galleryNav.style.setProperty('--gallery-right',`${Math.min(innerWidth-54,rect.right+10)}px`);
+  positionTranscript();
+}
+window.addEventListener('resize',positionImageControls);
+new ResizeObserver(positionImageControls).observe(imageViewer.querySelector('.image-viewer-page'));
+let previewFile = null, imageRequest = 0, previewWasViewed = false, pendingImageFeed = null;
 const [imageKeep, imageDelete] = imageActions.querySelectorAll('button');
 imageKeep.onclick = () => {
   if(!previewFile) return;
@@ -317,14 +444,20 @@ imageKeep.onclick = () => {
 imageDelete.onclick = () => {
   if(!previewFile) return;
   const file = previewFile;
-  if(states[key(file)] === 'ready') { feed(file); imageViewer.close(); return; }
+  if(states[key(file)] === 'ready') { pendingImageFeed = file; imageViewer.close(); return; }
   states[key(file)] = 'ready'; render(); imageViewer.close();
   toast('拖给 Milo，或重新打开文件后点击“喂给 Milo”。');
 };
 const imageViewerImage = imageViewer.querySelector('img');
 const imageViewerError = imageViewer.querySelector('.image-viewer-error');
 imageViewer.addEventListener('close', () => {
+  closeTranscript();
+  ++imageRequest; galleryArchive = null; galleryItems = []; updateArchiveProgress();
   document.body.append(thoughtBox, companion);
+  if(pendingImageFeed) {
+    const file=pendingImageFeed;pendingImageFeed=null;previewFile=null;
+    thoughtBox.hidden=true;feed(file);return;
+  }
   if(previewFile) {
     thoughtBox.hidden = true;
     afterFileExit(previewFile, false, previewWasViewed);
@@ -342,6 +475,14 @@ imageViewerImage.onerror = () => {
 };
 async function openImage(image, file = null, archive = null) {
   const request = ++imageRequest;
+  galleryArchive = archive;
+  galleryItems = imageGallery(file,archive);
+  const gallery = galleryItems;
+  galleryIndex = gallery.findIndex(item => item.image.src === image.src);
+  galleryNav.hidden = !gallery.length;
+  galleryPrevious.disabled = galleryIndex <= 0;
+  galleryNext.disabled = galleryIndex >= gallery.length - 1;
+  galleryNav.querySelector('span').textContent = (galleryIndex + 1) + ' / ' + gallery.length;
   // Decode before opening so the window has its full image size on the first frame.
   const loaded = new Image();
   loaded.src = image.src;
@@ -349,8 +490,8 @@ async function openImage(image, file = null, archive = null) {
   try { await loaded.decode(); } catch { failed = true; }
   if(request !== imageRequest) return;
   previewFile = file;
-  assetTranscript.hidden = gameLanguage !== 'zh' || !(file || chineseAssetText[image.src]);
-  assetTranscript.open = false;
+  transcriptToggle.hidden = gameLanguage !== 'zh' || !(file || chineseAssetText[image.src]);
+  closeTranscript();
   assetTranscript.querySelector('p').textContent = file?.[2] || chineseAssetText[image.src] || '';
   previewWasViewed = !failed;
   imageActions.hidden = !file;
@@ -370,15 +511,18 @@ async function openImage(image, file = null, archive = null) {
   if(file && !failed) recordFileView(file);
   if(!failed && archive) {
     nestedViewed.add(key(archive) + ':' + image.src);
+    if(!archiveUnread(archive)) viewed.add(key(archive));
+    updateArchiveProgress(); render();
     showFileChat(archive, imageViewer, imageViewer, image.label);
   }
   imageViewer.querySelector('.image-viewer-page').scrollTop = 0;
+  positionImageControls();
 }
 function recordFileView(file) {
   const [thought] = fileThoughts[file[0]] || dayThoughts[day];
   thoughtBox.querySelector('p').textContent = `“${thought}”`;
   thoughtBox.hidden = false;
-  viewed.add(key(file));
+  if(!archiveImages(file) || !archiveUnread(file)) viewed.add(key(file));
   if(file[3]) memories.add(key(file));
   render(); updateIntro();
   showFileChat(file, imageViewer.open ? imageViewer : dialog.querySelector('.dialog-window'), imageViewer.open ? imageViewer : document.body);
@@ -393,21 +537,32 @@ function showArchiveContents(content, images, archive) {
   preview.replaceChildren();
   const entries = document.createElement('div');
   entries.className = 'archive-entries';
-  content.split('\n').forEach(name => {
-    const image = images[name];
-    const entry = document.createElement(image ? 'button' : 'div');
-    entry.textContent = image ? `▧ ${name} — ${image.label}` : name;
-    if (image) {
-      entry.type = 'button';
-      entry.className = 'button secondary archive-entry';
-      entry.onclick = () => openImage(image, null, archive);
-    }
+  const heading = document.createElement('p');
+  heading.textContent = '查看全部图片后，才能删除整个文件夹。可在图片中使用左右箭头翻页。';
+  entries.append(heading);
+  Object.entries(images).forEach(([name, image]) => {
+    const entry = document.createElement('button');
+    entry.type = 'button'; entry.className = 'button secondary archive-entry';
+    entry.dataset.src = image.src;
+    entry.textContent = '▧ ' + name + ' — ' + image.label;
+    entry.onclick = () => openImage(image, null, archive);
     entries.append(entry);
   });
   preview.append(entries);
 }
+let fileAudio = null;
+function stopFileAudio() { if(fileAudio) { fileAudio.pause(); fileAudio.currentTime = 0; fileAudio = null; } }
+function openFileAudio() {
+  stopFileAudio();
+  fileAudio = document.createElement('audio');
+  fileAudio.controls = true; fileAudio.src = 'assets/audio/meeting-static.wav';
+  fileAudio.setAttribute('aria-label', '录音：信号噪声');
+  $('#dialog-text').append(document.createElement('br'), fileAudio);
+  fileAudio.volume = .65;
+  fileAudio.play().catch(() => toast('点击音频播放器播放录音。'));
+}
 function openFile(file) {
-  if(finished || states[key(file)]==='eaten')return; selected=file;
+  if(finished || states[key(file)]==='eaten')return; ++feedingSequence; selected=file;
   const image = fileImage(file);
   if(image) {
     dialog.hidden = true;
@@ -425,15 +580,19 @@ function openFile(file) {
   dialog.hidden=false;
   recordFileView(file);
   $('#prepare-file').textContent=states[key(file)]==='ready'?'喂给 Milo':'准备删除';
+  $('#prepare-file').disabled = false; updateArchiveProgress();
+  if(file[0].endsWith('.wav')) openFileAudio();
   dialog.hidden=false; $('#dialog-close').focus();
 }
 function closeDialog(){
+  stopFileAudio();
   const file = selected;
-  const images = selected?.[0] === 'duplicate_screenshots.zip' ? duplicateImages : selected?.[0] === 'travel_archive.zip' ? travelImages : null;
+  const images = archiveImages(selected);
   const completedArchive = images && Object.values(images).every(image => nestedViewed.has(key(selected) + ':' + image.src));
   dialog.hidden=true; thoughtBox.hidden=true; selected=null;
   talk(searchHint());
-  if(images && !completedArchive) returnMiloHome();
+  if(file && states[key(file)] === 'ready') waitForFood();
+  else if(images && !completedArchive) returnMiloHome();
   else afterFileExit(file, completedArchive);
 }
 $('#dialog-close').onclick=closeDialog;
@@ -444,12 +603,23 @@ document.addEventListener('keydown',e=>{
   if(!dialog.hidden) closeDialog();
 });
 $('#keep-file').onclick=()=>{if(!selected)return;const f=selected;states[key(f)]='kept';closeDialog();render();talk('Understood. Keeping it.');toast('已保留 '+f[0]+'，可以随时重新查看。')};
-$('#prepare-file').onclick=()=>{if(!selected)return;const f=selected;if(states[key(f)]==='ready'){closeDialog();feed(f);return}states[key(f)]='ready';closeDialog();render();talk('Ready. Drag the file to me, or use the feed button.');toast('拖给 Milo，或双击文件后点击“喂给 Milo”。')};
+$('#prepare-file').onclick=()=>{if(!selected || !requireArchiveRead(selected))return;const f=selected;if(states[key(f)]==='ready'){closeDialog();feed(f);return}states[key(f)]='ready';closeDialog();render();toast('文件已准备好。从当前文件夹拖到右侧 Milo 身上喂食。')};
 function feed(file){
-  if(finished||!file||states[key(file)]!=='ready')return;
-  states[key(file)]='eaten';viewed.add(key(file));released+=file[1];render();talk('File removed. Storage status updated.','eat');
-  suggestNextFile(true);
-  if(released>=storyDays[day].goal){const unread=storyDays[day].files.filter(f=>!hasReviewed(f)).length;toast(unread?`目标已达成！请先查看剩余 ${unread} 个文件。`:'目标已达成，文件已全部查看。可以点击“完成当天”。');}
+  if(finished||!file||states[key(file)]!=='ready'||!requireArchiveRead(file))return;
+  const sequence = ++feedingSequence, feedingDay = day;
+  returnMiloHome();
+  states[key(file)]='eaten';viewed.add(key(file));released+=file[1];render();
+  const replies = day >= 4 ? ['真美味。就这样，别停。', '吃掉了。再也找不回来了。', '很好。你的秘密又少了一份。'] : ['啊呜！真好吃，谢谢你！', '嚼嚼……这一份很合胃口！', '吃掉啦！肚子暖暖的。', '谢谢款待！又整理干净一点啦。'];
+  lastFedLine = variedLine(replies, lastFedLine);
+  talk(lastFedLine, 'eat');
+  setTimeout(() => {
+    if(sequence !== feedingSequence || day !== feedingDay || !dialog.hidden || imageViewer.open || !companion.hidden || finished) return;
+    guideAfterFeeding(file);
+  }, 2200);
+  if(day === 6 && storyDays[day].files.every(f => states[key(f)] === 'eaten')) {
+    setTimeout(() => { if(day === 6 && !finished) window.beginFinale?.(); }, 2300);
+  }
+  if(released>=storyDays[day].goal){const unread=storyDays[day].files.filter(f=>!hasReviewed(f)).length;toast(day === 0 ? '目标已达成，可以点击“完成当天”，也可以继续整理。' : unread?`目标已达成！请先查看剩余 ${unread} 个文件。`:'目标已达成，文件已全部查看。可以点击“完成当天”。');}
 }
 target.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('drag-over')});
 target.addEventListener('dragleave',e=>{if(!target.contains(e.relatedTarget))target.classList.remove('drag-over')});
@@ -487,11 +657,11 @@ function showEnding(keep){
   showScene();nextButton.onclick=()=>{if(scene<scenes.length-1){scene++;showScene()}else location.reload()};
   talk(keep?'Cleanup stopped. I’ll be right here.':'Cleanup complete. Who are you?');
 }
-nextButton.onclick=()=>{returnMiloHome(); if(day===6){showEnding(true);return}day++;// 根据当前游戏日切换背景音乐
+nextButton.onclick=()=>{++feedingSequence;returnMiloHome(); if(day===6){showEnding(true);return}day++;// 根据当前游戏日切换背景音乐
   if(window.playBGMForDay){
     window.playBGMForDay(day + 1);
   }released=0;finished=false;currentApp='My Files';complete.hidden=true;folder.hidden=true;$('#desktop-intro').classList.remove('hidden-intro');updateIntro();render();talk(searchHint());showStory();};
-function openFolder(app='My Files'){returnMiloHome(); currentApp=app;folder.hidden=false;$('#desktop-intro').classList.add('hidden-intro');render();talk(searchHint());if(window.onTutorialFolder) window.onTutorialFolder(app);}
+function openFolder(app='My Files'){++feedingSequence;returnMiloHome(); currentApp=app;folder.hidden=false;$('#desktop-intro').classList.add('hidden-intro');render();talk(searchHint());if(window.onTutorialFolder) window.onTutorialFolder(app);}
 $('#intro-open').onclick=()=>openFolder('My Files');$('#open-folder').ondblclick=()=>openFolder('My Files');$('#open-folder').onclick=()=>toast('双击打开 My Files');
 document.querySelectorAll('.decorative-icon').forEach(icon=>{const name=icon.querySelectorAll('span')[1].textContent.trim();icon.setAttribute('role','button');icon.tabIndex=0;icon.setAttribute('aria-label','打开 '+name);icon.ondblclick=()=>openFolder(name);icon.onclick=()=>{if(matchMedia('(max-width:760px)').matches)openFolder(name);else toast('双击打开 '+name)};icon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFolder(name)}};});
 $('#task-files').onclick=()=>openFolder(currentApp);$('#start-button').onclick=()=>openFolder('My Files');
@@ -499,30 +669,25 @@ $('#open-goal').onclick=()=>toast(`今日目标：释放 ${storyDays[day].goal} 
 $('#minimize-folder').onclick=$('#close-folder').onclick=()=>{folder.hidden=true;$('#desktop-intro').classList.remove('hidden-intro');suggestNextFile()};
 updateIntro();render();
 
-// Preparing deletion returns to the desktop with a draggable virtual file.
-const feedingCard=document.createElement('button');
-feedingCard.className='desktop-feed-file';feedingCard.draggable=true;feedingCard.hidden=true;
-feedingCard.setAttribute('aria-label','待喂食文件 / File ready to feed');
-document.querySelector('.desktop').append(feedingCard);
-const mouth=document.createElement('span');mouth.className='milo-open-mouth';mouth.setAttribute('aria-hidden','true');miloHome.style.position='relative';miloHome.append(mouth);
-let pendingMeal=null;
-function waitForMeal(file){
- if(!file||states[key(file)]!=='ready')return;
- pendingMeal=file;folder.hidden=true;dialog.hidden=true;returnMiloHome();
- feedingCard.textContent='▤ '+file[0]+'  → Milo';feedingCard.hidden=false;
- target.classList.add('waiting-for-food');
- talk(gameLanguage==='zh'?'喂给我吧。把这个文件拖到我的嘴边。':'Feed me. Drag that file into my box.','eat');
+// Short, irregular faults begin on day four; all companion views share one stage.
+function scheduleFault() {
+  setTimeout(() => {
+    if(day >= 3 && !finished && !document.hidden && !document.body.classList.contains('booting')) {
+      document.body.classList.add('system-glitch');
+      setTimeout(() => document.body.classList.remove('system-glitch'), 440);
+    }
+    scheduleFault();
+  }, 9000 + Math.random() * 15000);
 }
-feedingCard.addEventListener('dragstart',event=>{if(!pendingMeal)return;event.dataTransfer.setData('text/plain',pendingMeal[0]);target.classList.add('drag-over')});
-feedingCard.addEventListener('dragend',()=>target.classList.remove('drag-over'));
-feedingCard.onclick=()=>{if(pendingMeal)feed(pendingMeal)};
-const originalPrepare=$('#prepare-file').onclick;
-$('#prepare-file').onclick=()=>{const file=selected;originalPrepare();waitForMeal(file)};
-const originalImageDelete=imageDelete.onclick;
-imageDelete.onclick=()=>{const file=previewFile;originalImageDelete();waitForMeal(file)};
-const mealObserver=new MutationObserver(()=>{
- if(pendingMeal&&states[key(pendingMeal)]!=='ready'){
-  pendingMeal=null;feedingCard.hidden=true;target.classList.remove('waiting-for-food');
- }
-});
-mealObserver.observe(list,{childList:true});
+scheduleFault();
+setInterval(() => {
+  if(milo.classList.contains('eat') || finished || !companion.hidden || !dialog.hidden || imageViewer.open || !storyOverlay.hidden || document.hidden) return;
+  if(storyDays[day].files.some(file => states[key(file)] === 'ready')) return;
+  const moods = day >= 4 ? ['read', 'idle'] : ['peek', 'wave', 'sleepy', 'idle'];
+  talk(speech.textContent, moods[Math.floor(Math.random() * moods.length)]);
+}, 6500);
+
+const desktopMeal=document.createElement('button');desktopMeal.className='desktop-feed-file';desktopMeal.draggable=true;desktopMeal.hidden=true;document.querySelector('.desktop').append(desktopMeal);
+desktopMeal.addEventListener('dragstart',e=>{const file=storyDays[day].files.find(f=>states[key(f)]==='ready');if(file)e.dataTransfer.setData('text/plain',file[0]);else e.preventDefault()});
+desktopMeal.onclick=()=>feed(storyDays[day].files.find(f=>states[key(f)]==='ready'));
+new MutationObserver(()=>{if(!storyDays[day].files.some(f=>states[key(f)]==='ready'))desktopMeal.hidden=true}).observe(list,{childList:true});

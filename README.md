@@ -96,3 +96,16 @@ Open `http://localhost:8788`. To manually verify real sign-in locally, use a mai
 2. Create or select a dedicated D1 database, apply `migrations/0001_auth.sql` to that database, and bind it to the Pages environment as `DB`. Use the database name when applying the migration and confirm the environment before applying it remotely. [D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/) · [Pages bindings](https://developers.cloudflare.com/pages/functions/bindings/)
 3. Register a GitHub OAuth App for the intended HTTPS origin, such as `https://game.example`. Register the exact callback `https://game.example/api/auth/github/callback`. Set `APP_URL` to the origin, set `GITHUB_CLIENT_ID`, and store `GITHUB_CLIENT_SECRET` as an encrypted Pages runtime secret. Keep credentials in the runtime environment. Use separate apps and bindings if enabling sign-in on a preview origin. Keep request query strings out of callback logs. [GitHub OAuth web application flow](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps)
 4. Verify a guest can start normally, a successful sign-in returns to the language screen with the GitHub username, and logout clears the account. Also check canceling consent and opening the callback directly.
+# CLEAN.exe — Day 1 prototype
+
+[Play the demo](https://clean-exe-day-one.dustycorgi1.chatgpt.site/)
+
+Open `index.html` in a browser, or run `python3 -m http.server 8000` in this folder and visit http://localhost:8000/. No dependencies are required.
+
+Open My Files, inspect a file and choose to keep it or prepare it for deletion. Drag a prepared file onto Milo or use the feed button. Free 16 units to complete Day 1 without having to inspect every file. Later days require viewing every file. Preparing a file returns to the desktop. Drag the ready desktop file onto Milo, who opens its mouth and waits on the right. Feeding gives a varied response, then highlights the next file. Image archives require viewing every child image before deletion and support previous/next buttons and arrow keys. Map cache opens a fictional cached route image; the audio recording plays short static bursts and stops when closed. Dialogue unfolds automatically from Day 2; random faults begin on Day 4 and Milo becomes progressively corrupted through Day 7. All files and storage values are fictional; the prototype does not read or delete real files.
+
+Milo uses the supplied reference image and the team’s original sprite sheets.
+
+Pixel font: Fusion Pixel Font (TakWolf), bundled with OFL and upstream license notices in assets/fonts/fusion. Milo uses the original team sprite sheets downloaded from the repository main branch (assets/milo). Day 4 uses glitched frames, Day 5 holds the growing smile, and Days 6–7 use glitched2.
+
+All-image app folders now share the image gallery. Day 7 totals 12 units across five ordinary files; deleting all of them reveals USER_PREFERENCES.cfg outside the storage target. The final dialogue includes interactive reflection and memory flashbacks. Keeping the record stops cleanup; erasing it triggers the screen-swallow animation and reloads the title.
