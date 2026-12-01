@@ -71,28 +71,48 @@
         const extension = severity*(3+wave*5);
         context.drawImage(meltSource,x,174,4,128,x,174,4,128+extension);
       }
-      // Short pixel drips remain attached to the two sides of the body.
-      const streams=[{x:89,y:265,w:11},{x:111,y:255,w:9},{x:210,y:257,w:12},{x:235,y:263,w:8}];
-      for(const [i,stream] of streams.entries()) {
-        const length = 9+severity*4+(reduced?0:Math.round((Math.sin(motion+i*1.6)+1)*4));
-        context.fillStyle='#785437';context.fillRect(stream.x-2,stream.y,stream.w+4,length);
-        context.fillStyle='#e4bc69';context.fillRect(stream.x,stream.y,stream.w,length-2);
-        context.fillRect(stream.x+2,stream.y+length-2,stream.w-4,3);
-        if(severity>=2) {context.fillStyle='#c49c58';context.fillRect(stream.x+3,Math.min(315,stream.y+length+8+(frame%4)*2),4,5);}
-      }
       const lift=(severity-1)*5;
-      const edge=[[-27,212-lift],[-18,203-lift],[17,203-lift],[17,209-lift],[30,209-lift],[30,222-lift],[38,222-lift],[38,242],[47,242],[47,269],[58,269],[58,320],[-57,320],[-57,274],[-47,274],[-47,248],[-37,248],[-37,225-lift],[-27,225-lift]];
-      context.save();context.translate(160,0);
-      context.globalCompositeOperation='destination-out';
-      context.beginPath();edge.forEach(([x,y],i)=>i?context.lineTo(x,y):context.moveTo(x,y));context.closePath();context.fill();
-      context.globalCompositeOperation='source-over';context.strokeStyle='#79513d';context.lineWidth=3;
-      context.beginPath();edge.slice(0,10).forEach(([x,y],i)=>i?context.lineTo(x,y):context.moveTo(x,y));context.stroke();
-      context.beginPath();edge.slice(14).forEach(([x,y],i)=>i?context.lineTo(x,y):context.moveTo(x,y));context.lineTo(edge[0][0],edge[0][1]);context.stroke();
-      context.restore();
-      if(severity>=2) {
-        context.fillStyle='#9c794b';context.fillRect(77,307,48,4);context.fillRect(203,307,44,4);
-        context.fillStyle='#d7b368';context.fillRect(82,304,36,4);context.fillRect(208,304,33,4);
+      // Let the opening sag into the base rather than forming a rigid bite.
+      function meltingOpening() {
+        context.beginPath();context.moveTo(132,216-lift);
+        context.bezierCurveTo(132,195-lift,177,195-lift,184,216-lift);
+        context.bezierCurveTo(188,234,186,242,194,258);
+        context.bezierCurveTo(199,271,198,291,214,309);
+        context.lineTo(220,320);context.lineTo(100,320);
+        context.bezierCurveTo(108,292,125,274,123,252);
+        context.bezierCurveTo(121,237,130,226,132,216-lift);
+        context.closePath();
       }
+      context.save();context.globalCompositeOperation='destination-out';
+      meltingOpening();context.fill();
+      context.globalCompositeOperation='source-over';
+      // Only the wet inner lip is dark; the missing body stays transparent.
+      context.strokeStyle='#251b22';context.lineWidth=4;
+      context.beginPath();context.moveTo(125,254);
+      context.bezierCurveTo(123,235,132,227,132,216-lift);
+      context.bezierCurveTo(132,195-lift,177,195-lift,184,216-lift);
+      context.bezierCurveTo(188,234,186,242,194,258);context.stroke();
+      const streams=[{x:129,y:224-lift,w:7,len:56},{x:186,y:226-lift,w:9,len:58},
+        {x:115,y:260,w:6,len:26},{x:204,y:266,w:7,len:20}];
+      for(const [i,stream] of streams.entries()) {
+        if(severity===1 && i>1)continue;
+        const pulse=reduced?3:Math.round((Math.sin(motion+i*1.7)+1)*5);
+        const bottom=Math.min(300,stream.y+stream.len+severity*3+pulse);
+        context.fillStyle='#17121c';
+        context.beginPath();context.moveTo(stream.x,stream.y);
+        context.bezierCurveTo(stream.x-4,stream.y+18,stream.x+4,bottom-16,stream.x-2,bottom-4);
+        context.quadraticCurveTo(stream.x+stream.w/2,bottom+5,stream.x+stream.w,bottom-4);
+        context.bezierCurveTo(stream.x+stream.w+3,bottom-18,stream.x+stream.w-3,stream.y+15,stream.x+stream.w,stream.y);
+        context.closePath();context.fill();
+        context.fillStyle='#554052';context.fillRect(stream.x+2,stream.y+5,2,Math.min(20,bottom-stream.y-8));
+        const fall=reduced?5:(frame*4+i*9)%18;
+        context.fillStyle='#17121c';context.fillRect(stream.x+2,Math.min(308,bottom+6+fall),Math.max(3,stream.w-3),5);
+      }
+      // Droplets collect beneath the opening as corruption deepens.
+      context.fillStyle='#17121c';
+      context.beginPath();context.ellipse(160,311,30+severity*9,4+severity,0,0,Math.PI*2);context.fill();
+      context.fillStyle='#483342';context.fillRect(140,307,22,2);context.fillRect(177,309,12,2);
+      context.restore();
       if(day>=5) {context.fillStyle='#392b29';context.fillRect(119,173,12,15);context.fillRect(188,173,12,15);}
     }
     milo.dataset.melting = String(feeding && day >= 3);
