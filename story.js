@@ -1,11 +1,10 @@
 // Seven days of fictional files. File sizes are game units, not real storage.
 const storyDays = [
- {goal:5,files:[
+ {goal:16,files:[
  ['browser_cache_01.tmp',8,'BROWSER CACHE\nCached items: 126\nLast updated: 164 days ago\nStatus: Outdated'],
- ['duplicate_screenshots.zip',12,'DUPLICATE SCREENSHOTS\ndesktop_01.png\ndesktop_01_copy.png\nloading_screen.png\nloading_screen_copy.png\ncoffee_blurry.jpg'],
- ['MILO_README.txt',3,'MILO v1.0\nA small friend for a messy desktop.\n\nMilo can find duplicates, suggest cleanup and remember your preferences.\nCreated by: E. Vale'],
+ ['duplicate_screenshots.zip',12,'DUPLICATE SCREENSHOTS\ndesktop_01.png\ndesktop_01_copy.png'],
  ['job_application_v3.docx',5,'JOB APPLICATION\nName: Eris Vale\nPrevious employer: Lumen Data\nPosition: Data Technician\nSkills: data processing, scripting, system maintenance\nReason for leaving: __________'],
- ['travel_archive.zip',12,'TRAVEL ARCHIVE\nhotel_order_san_francisco.png\nflight_ticket_chicago_boston.png\nflight_ticket_new_york_san_francisco.png\ntaxi_receipt_boston.png\ntaxi_receipt_san_francisco.png','A booking page flashes. Someone clicks CONFIRM BOOKING.'] ]},
+ ['travel_archive.zip',12,'TRAVEL ARCHIVE\nhotel_order_san_francisco.png\nflight_ticket_new_york_san_francisco.png'] ]},
  {goal:8,files:[
  ['dismissal_notice.pdf',4,'NOTICE OF TERMINATION\nLumen Data — Human Resources\nEmployee: Eris Vale\n\nFollowing an investigation into the unauthorised disclosure of company information, your employment has been terminated. Your access has been revoked.'],
  ['company_rules_signed.pdf',4,'COMPANY RULES / SIGNED COPY\nLumen Data\nInternal operating procedures and company regulations.'],
@@ -13,7 +12,7 @@ const storyDays = [
  ['card_NY_084.png',9,'M. ROWE\n•••• •••• •••• 4812\n\nNY-084\nBooking successful','A hand enters card information into a booking page.'] ]},
  {goal:11,files:[
  ['contacts_backup_OLD.vcf',3,'CONTACT BACKUP\nEntries found: 18\nEntries without phone numbers: 11'],
- ['map_cache.bin',4,'MAP CACHE\nCached map images and location data.\nPreview unavailable.'],
+ ['map_cache.bin',4,'MAP CACHE\nCached map images and location data.\nNY-084 / retained route tiles.'],
  ['untitled_notes_7.txt',2,'Buy coffee.\nUpdate password.\nCall the landlord.\nRemember to eat.'],
  ['data_merge_script.py',5,'# DATA MERGE SCRIPT\n# Author: E. Vale\n# Match records. Remove duplicates. Export clean results.\n\ndef merge_records(records):\n    return match_by_identifier(records)'],
  ['search_history.json',4,'RECENT SEARCHES\nMorgan Rowe\nMorgan Rowe address\nMorgan Rowe travel\nNY-084\n\nSaved to: PROFILES'],
@@ -40,11 +39,11 @@ const storyDays = [
  ['untitled_spreadsheet.csv',2,'name,date,notes\n,,\n,,\n,,'],
  ['package_manifest.json',5,'PACKAGE CONTENTS\nprofiles/\naddresses/\ntravel/\npayment/\n\nStatus: ready to export'],
  ['export_log.txt',8,'EXPORT LOG\nPackage created.\nRecords merged.\nArchive prepared.\nExport completed.\n\nSent by: ERIS VALE\nDelivery status: COMPLETE','A file transfer window flashes. Eris presses SEND. Delivery complete.'] ]},
- {goal:10,files:[
+ {goal:12,files:[
  ['recycle_bin_index.db',2,'RECYCLE BIN INDEX\nProcessed file names are listed here. Original previews are unavailable.'],
  ['desktop_layout.bak',2,'DESKTOP LAYOUT BACKUP\nMILO: bottom right\nFolders: WORK, PERSONAL, ARCHIVE\nWallpaper: holiday_wallpaper_old.png'],
  ['memory_cleanup.tmp',3,'TEMPORARY SYSTEM FILE\nChecking associated data...\nASSOCIATED MEMORY UNAVAILABLE'],
  ['welcome_message.txt',1,'WELCOME MESSAGE\n\nHello!\nWhat should I call you?'],
  ['MILO_CHANGELOG.md',4,'MILO CHANGELOG\nv1.0 — File sorting and duplicate detection\nv1.4 — Custom reminder settings\nv2.1 — Automatic cleanup rules\nv2.6 — Associated reminder suppression\n\nChanges requested by: USER'],
- ['USER_PREFERENCES.cfg',6,'USER PREFERENCES\n\nAUTO_DELETE_EVIDENCE        ENABLED\nSUPPRESS_REMINDERS           ENABLED\nERASE_ASSOCIATED_MEMORIES    ENABLED\n\nCONFIGURED BY: ERIS VALE'] ]}
+ ]}
 ];

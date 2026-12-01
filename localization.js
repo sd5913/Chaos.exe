@@ -78,7 +78,7 @@ const englishChats={
 };
 const chineseFiles={
  'browser_cache_01.tmp':'浏览器缓存：126 项。最后更新于 164 天前，内容已过期。',
- 'duplicate_screenshots.zip':'截图备份\ndesktop_01.png\ndesktop_01_copy.png\nloading_screen.png\nloading_screen_copy.png\ncoffee_blurry.jpg',
+ 'duplicate_screenshots.zip':'截图备份\ndesktop_01.png\ndesktop_01_copy.png',
  'MILO_README.txt':'MILO v1.0\n混乱桌面上的小伙伴。可以查找重复文件、建议清理并记住偏好。\n创建者：E. Vale。',
  'job_application_v3.docx':'求职申请\n姓名：Eris Vale\n前雇主：Lumen Data\n职位：数据技术员\n技能：数据处理、脚本、系统维护\n离职原因：__________',
  'dismissal_notice.pdf':'辞退通知书\nLumen Data 人力资源部致 Eris Vale：经调查，你未经授权泄露公司信息，雇佣关系已终止，访问权限已撤销。',
@@ -86,7 +86,7 @@ const chineseFiles={
  'rent_overdue.png':'房租逾期通知\n租客：Eris Vale。房租尚未缴纳。\n手写备注：再接一单。这样就能补上了。',
  'card_NY_084.png':'银行卡照片\nM. ROWE\n尾号：4812\n关联记录：NY-084\n预订成功。',
  'contacts_backup_OLD.vcf':'旧联系人备份：共 18 条记录，其中 11 条没有电话号码。',
- 'map_cache.bin':'地图缓存：缓存的地图图片和位置数据。无法预览。',
+ 'map_cache.bin':'地图缓存：已保存的路线图与位置记录。关联编号 NY-084。',
  'untitled_notes_7.txt':'买咖啡。更新密码。给房东打电话。记得吃饭。',
  'data_merge_script.py':'数据合并脚本\n作者：E. Vale。按标识符匹配记录、删除重复项并导出整理结果。',
  'search_history.json':'最近搜索：Morgan Rowe、Morgan Rowe 的地址与行程、NY-084。\n保存到：PROFILES。',
@@ -137,7 +137,7 @@ function setGameLanguage(language){
  if(language==='zh'){
   greetings.forEach((line,i)=>chineseUI[line]=dayStories[i].text);
   Object.assign(chineseUI,{'Cleanup stopped. I’ll be right here.':'清理停止了。我会一直在这里。','Cleanup complete. Who are you?':'清理完成。你是谁？','File removed. Storage status updated.':'文件已删除。空间状态已更新。','Understood. Keeping it.':'明白，保留这个文件。','Ready. Drag the file to me, or use the feed button.':'准备好了。拖给我，或使用喂食按钮。','Memory fragments are optional and do not determine the ending.':'记忆碎片提供线索，但不会直接决定结局。','Your choice will determine the ending.':'你的选择将决定结局。','THE TRUTH':'真相','COMPLETE ERASURE':'彻底抹除'});
-  const memoriesZh={'A booking page flashes. Someone clicks CONFIRM BOOKING.':'预订页面一闪而过。有人点击了“确认预订”。','A hand enters card information into a booking page.':'一只手正在预订页面输入银行卡信息。','Two tables appear side by side. Eris copies a location between them.':'两张表格并排出现。Eris 把地址从一张表复制到另一张表。','A reply window flashes. Eris types: “Understood.”':'回复窗口闪过。Eris 输入：“明白了。”','A payment notification appears. Eris says: “It was only data.”':'入账通知出现。Eris 说：“那只是数据而已。”','A headline, an employee access log, and a bank transfer briefly overlap.':'新闻标题、员工访问日志和转账凭证短暂重叠。','A file transfer window flashes. Eris presses SEND. Delivery complete.':'文件传输窗口闪过。Eris 按下“发送”。投递完成。'};
+  const memoriesZh={'A hand enters card information into a booking page.':'一只手正在预订页面输入银行卡信息。','Two tables appear side by side. Eris copies a location between them.':'两张表格并排出现。Eris 把地址从一张表复制到另一张表。','A reply window flashes. Eris types: “Understood.”':'回复窗口闪过。Eris 输入：“明白了。”','A payment notification appears. Eris says: “It was only data.”':'入账通知出现。Eris 说：“那只是数据而已。”','A headline, an employee access log, and a bank transfer briefly overlap.':'新闻标题、员工访问日志和转账凭证短暂重叠。','A file transfer window flashes. Eris presses SEND. Delivery complete.':'文件传输窗口闪过。Eris 按下“发送”。投递完成。'};
   storyDays.forEach(entry=>entry.files.forEach(file=>{if(chineseFiles[file[0]])file[2]=chineseFiles[file[0]];if(memoriesZh[file[3]])file[3]=memoriesZh[file[3]];}));
   storyDays[0].files.find(f=>f[0]==='travel_archive.zip')[2]=storyDays[0].files.find(f=>f[0]==='travel_archive.zip')[2].replace('TRAVEL ARCHIVE','行程档案');
   const clues=['这张卡……不是我的。','检测到关联编号：NY-084。','这是我写的。','多个文件出现了相同编号。为什么要收集这些资料？','这份请求是发给我的？','这笔报酬关联到已处理的档案。我收到了这笔钱？','它们全都放在同一个数据包里。','发送者是我……那些资料是我发出去的？','你让我清理证据、压下提醒、抹掉记忆。'];
