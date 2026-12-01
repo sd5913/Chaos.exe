@@ -5,6 +5,7 @@ const complete = $('#complete-backdrop'), nextButton = $('#restart');
 let day = 0, released = 0, selected = null, finished = false, toastTimer;
 let states = {}, memories = new Set(), viewed = new Set();
 let currentApp = 'My Files';
+function hasReviewed(file){return viewed.has(key(file)) || states[key(file)]==='eaten';}
 function fileApp(file) {
   const name=file[0].toLowerCase();
   if (/browser|search_history|map_cache|widget|\.eml$/.test(name)) return 'Internet Explorer';
@@ -15,7 +16,7 @@ function fileApp(file) {
   return 'My Files';
 }
 function searchHint() {
-  const apps=[...new Set(storyDays[day].files.filter(f=>!viewed.has(key(f))).map(fileApp))];
+  const apps=[...new Set(storyDays[day].files.filter(f=>!hasReviewed(f)).map(fileApp))];
   return apps.length ? `今天还有文件在：${apps.join('、')}。双击桌面应用寻找，打开后再决定是否清理。` : '今天的文件都看过了；达到清理目标后就能完成当天。';
 }
 const finishDay = document.createElement('button');
@@ -23,7 +24,7 @@ finishDay.className = 'button primary'; finishDay.textContent = '完成当天 �
 finishDay.style.marginTop = '10px'; $('#goal-card').append(finishDay);
 finishDay.onclick = () => {
   if (released < storyDays[day].goal) return;
-  const unread = storyDays[day].files.filter(file => !viewed.has(key(file)));
+  const unread = storyDays[day].files.filter(file => !hasReviewed(file));
   if (unread.length) { toast(`请先查看今天的全部文件，还剩 ${unread.length} 个未查看。`); return; }
   finished = true; showCompletion();
 };
@@ -174,9 +175,9 @@ function suggestNextFile(completedArchive = false) {
   returnMiloHome();
   if(finished || !storyOverlay.hidden) return;
   if(storyDays[day].files.some(file => states[key(file)] === 'ready')) return;
-  const appComplete = storyDays[day].files.filter(f => fileApp(f) === currentApp).every(f => viewed.has(key(f)));
+  const appComplete = storyDays[day].files.filter(f => fileApp(f) === currentApp).every(f => hasReviewed(f));
   if(!completedArchive && !appComplete) return;
-  const next = storyDays[day].files.find(f => !viewed.has(key(f)) && states[key(f)] !== 'eaten');
+  const next = storyDays[day].files.find(f => !hasReviewed(f) && states[key(f)] !== 'eaten');
   if(!next) return;
   const app = fileApp(next);
   let anchor = app === currentApp && !folder.hidden ? [...list.querySelectorAll('.file-row')].find(row => row.dataset.fileName === next[0]) : null;
@@ -262,7 +263,7 @@ function render() {
   const pct=Math.min(100,Math.round(released/current.goal*100));
   $('#goal-percentage').textContent=pct+'%'; $('#released').textContent=released;
   document.querySelector('.goal-bottom span:first-child').innerHTML=`释放 <strong id="released">${released}</strong> / ${current.goal} 单位`;
-  const unreadCount=current.files.filter(file=>!viewed.has(key(file))).length;
+  const unreadCount=current.files.filter(file=>!hasReviewed(file)).length;
   $('#remaining').textContent=released>=current.goal?(unreadCount?`目标已达成 · 还需查看 ${unreadCount} 个文件`:'目标已达成 · 文件已全部查看'):`还需 ${current.goal-released} 单位 · 未查看 ${unreadCount} 个`;
   $('#progress-bar').style.width=pct+'%';
   finishDay.hidden=released<current.goal;
@@ -446,9 +447,9 @@ $('#keep-file').onclick=()=>{if(!selected)return;const f=selected;states[key(f)]
 $('#prepare-file').onclick=()=>{if(!selected)return;const f=selected;if(states[key(f)]==='ready'){closeDialog();feed(f);return}states[key(f)]='ready';closeDialog();render();talk('Ready. Drag the file to me, or use the feed button.');toast('拖给 Milo，或双击文件后点击“喂给 Milo”。')};
 function feed(file){
   if(finished||!file||states[key(file)]!=='ready')return;
-  states[key(file)]='eaten';released+=file[1];render();talk('File removed. Storage status updated.','eat');
+  states[key(file)]='eaten';viewed.add(key(file));released+=file[1];render();talk('File removed. Storage status updated.','eat');
   suggestNextFile(true);
-  if(released>=storyDays[day].goal){const unread=storyDays[day].files.filter(f=>!viewed.has(key(f))).length;toast(unread?`目标已达成！请先查看剩余 ${unread} 个文件。`:'目标已达成，文件已全部查看。可以点击“完成当天”。');}
+  if(released>=storyDays[day].goal){const unread=storyDays[day].files.filter(f=>!hasReviewed(f)).length;toast(unread?`目标已达成！请先查看剩余 ${unread} 个文件。`:'目标已达成，文件已全部查看。可以点击“完成当天”。');}
 }
 target.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='move';target.classList.add('drag-over')});
 target.addEventListener('dragleave',e=>{if(!target.contains(e.relatedTarget))target.classList.remove('drag-over')});
