@@ -28,7 +28,7 @@
     lastTime = time;
     const waiting = milo.classList.contains('waiting'), eating = milo.classList.contains('eat');
     const feeding = waiting || eating;
-    const state = feeding ? 'eat'
+    const state = feeding ? (day >= 3 ? 'eat' : 'idle')
       : day >= 5 ? 'hollow' : day === 4 ? 'fixed' : day === 3 ? 'glitch'
       : milo.classList.contains('sleepy') ? 'sleepy'
       : milo.classList.contains('happy') || milo.classList.contains('wave') ? 'happy' : 'idle';
@@ -56,6 +56,13 @@
     context.clearRect(0,0,320,320);
     const scale = Math.min(296/sw,296/sh), width = sw*scale, height = sh*scale;
     context.drawImage(img,sx,sy,sw,sh,(320-width)/2,320-height-8,width,height);
+    // Early days keep the intact body; a small mouth sits on the face.
+    if(feeding && day < 3) {
+      const mouthHeight=waiting?11:(reduced?8:8+(frame%3)*2);
+      context.fillStyle='#382924';context.beginPath();
+      context.ellipse(160,190,9,mouthHeight,0,0,Math.PI*2);context.fill();
+      context.fillStyle='#a95f59';context.fillRect(156,190+mouthHeight-5,8,3);
+    }
     // The original eating frames already have the missing lower-body mouth.
     // Corruption grows from that same cutout: soften the silhouette into
     // uneven hanging strips, then let the opening run through the base.
