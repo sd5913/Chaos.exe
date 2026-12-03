@@ -28,10 +28,10 @@
     const scene=beats[beat];clear('debate',tr('最后一次整理','One last cleanup'),'MILO / ERIS · '+(beat+1)+' / '+beats.length);
     talk(scene.m[0],'read');
     if(scene.image) {const figure=document.createElement('figure'),image=document.createElement('img'),caption=document.createElement('figcaption');image.src=scene.image;image.alt=tr(...scene.caption);caption.textContent=tr(...scene.caption);figure.className='finale-flashback';figure.append(image,caption);content.append(figure);}
-    paragraph('MILO：'+tr(...scene.m),'finale-milo-line');
+    paragraph(tr('MILO：','MILO: ')+tr(...scene.m),'finale-milo-line');
     const token=generation;
     setTimeout(()=>{if(token!==generation)return;
-      paragraph('ERIS：'+tr(...scene.e),'finale-inner');
+      paragraph(tr('ERIS：','ERIS: ')+tr(...scene.e),'finale-inner');
       scene.options.forEach((option,index)=>button(tr(...option),()=>{
         resistance+=index;
         clear('reflection',tr('我听见了自己的回答','Hearing my own answer'),'ERIS / INNER VOICE');
@@ -52,26 +52,170 @@
  
 
 function keepEnding() {
+  if (phase !== 'choice') return;
   clear('kept',tr('留下来，才有明天。','A tomorrow that remembers.'),'ENDING / MEMORY RETAINED');
 
   paragraph(tr(
-    'Eris 把终极文件复制到新的档案中，开始记录经过。那些被删除的文件不会自动回来，但我知道了它们曾经存在，也知道自己做过什么。',
-    'Eris copies the final file into a new archive and begins writing an account. The deleted files do not return, but their existence and Eris’s responsibility will no longer be denied.'
+    'Eris 把终极文件复制到新的档案中。那些被删除的文件不会自动回来，但这一次，她没有再要求 Milo 抹去剩下的记录。',
+    'Eris copies the final file into a new archive. The deleted files do not return, but this time, she does not ask Milo to erase what remains.'
   ));
-
   paragraph(tr(
     'Milo 的笑容停住了。\n“清理已停止。还有什么需要我做的吗？”',
-    'Milo’s smile stops.\n“Cleanup stopped. Is there anything else I should do?”'
-  ));
-
+    'Milo’s smile pauses.\n“Cleanup stopped. Is there anything else I should do?”'
+  ),'finale-milo-line');
   button(tr('有，让我记住','Yes. Let me remember'),rememberEnding);
 }
 
+function showTrueEndingTitle() {
+  clear('true-title','TRUE ENDING','A TOMORROW THAT REMEMBERS');
+  paragraph(tr(
+    '你选择保留记录，停止清理，并面对自己做过的事。',
+    'You chose to keep the record, stop the cleanup, and face what you did.'
+  ),'finale-inner');
+  button(tr('继续','Continue'),showTrueEndingDialogue);
+}
+
+function showTrueEndingDialogue() {
+  clear('true-ending',tr('留下来的东西','What We Choose to Keep'),'TRUE ENDING / A TOMORROW THAT REMEMBERS');
+  paragraph(tr(
+    'ERIS：不用再替我删除任何东西了。我不想再忘记。',
+    'ERIS: You don’t have to delete anything for me anymore. I don’t want to forget again.'
+  ),'finale-inner');
+  paragraph(tr(
+    'MILO：可是，这是你之前设定的规则。你一直希望我这么做。',
+    'MILO: But these are the rules you gave me. This is what you wanted me to do.'
+  ),'finale-milo-line');
+  paragraph(tr(
+    'ERIS：我知道。那些规则也是我自己设下的。但我不想再让过去的自己替现在做决定。',
+    'ERIS: I know. I made those rules myself. But I don’t want my past self making decisions for me anymore.'
+  ),'finale-inner');
+  button(tr('继续','Continue'),showTrueEndingRecord);
+}
+
+function showTrueEndingRecord() {
+  clear('true-record',tr('属于我自己的记录','A Record of My Own'),'ERIS / NEW DOCUMENT');
+  paragraph(tr(
+    'MILO：那么，接下来你想做什么？',
+    'MILO: Then, what would you like to do next?'
+  ),'finale-milo-line');
+  paragraph(tr(
+    'ERIS：我想留下点什么。不是别人的资料，也不是需要清理的文件。是一份属于我自己的记录。',
+    'ERIS: I want to leave something behind. Not someone else’s data. Not another file to clean up. Something of my own.'
+  ),'finale-inner');
+  const record=document.createElement('pre');
+  record.textContent=tr(
+`我的名字是 Eris Vale。
+
+我曾经在 Lumen Data 工作。我接受委托，收集个人信息，并将这些资料交给付钱的人。
+
+我告诉自己，那些只是文件，只是数字，只是一份普通的工作。
+
+我有自己的理由。我曾经走投无路，只想继续生活下去。
+
+但这些理由不能抹去我做过的事情。
+
+我无法找回已经删除的东西，也无法改变已经发生的事情。
+
+但我可以停止假装这一切从未发生。
+
+这一次，我选择记住。`,
+`My name is Eris Vale.
+
+I worked at Lumen Data. I accepted requests, collected personal information, and sent records to people who paid for them.
+
+I told myself they were just files. Just numbers. Just another job.
+
+I had my reasons. I was desperate, and I wanted to keep going.
+
+But those reasons do not erase what I did.
+
+I cannot bring back what was deleted. I cannot undo what happened.
+
+But I can stop pretending it never happened.
+
+This time, I choose to remember.`
+  );
+  content.append(record);
+  button(tr('继续','Continue'),showTrueEndingFarewell);
+}
+
+
+function showFinalEndScreen(kind) {
+  const isTrue = kind === 'true';
+  const heading = isTrue ? 'TRUE ENDING' : 'BAD ENDING';
+  const subtitle = isTrue ? 'A TOMORROW THAT REMEMBERS' : 'COMPLETE ERASURE';
+
+  clear(isTrue ? 'true-final-screen' : 'bad-final-screen', heading, subtitle);
+  screen.classList.add('finale-ending-screen');
+
+  const endScreen = document.createElement('section');
+  endScreen.className = `finale-end-screen ${isTrue ? 'is-true-ending' : 'is-bad-ending'}`;
+  endScreen.setAttribute('role', 'region');
+  endScreen.setAttribute('aria-label', heading);
+  endScreen.innerHTML = `
+    <div class="finale-end-content">
+      <p class="finale-end-kicker">CHAOS.EXE / FINAL RECORD</p>
+      <h1 class="finale-end-title" data-text="${heading}">${heading}</h1>
+      <p class="finale-end-subtitle">${subtitle}</p>
+      <div class="finale-end-rule" aria-hidden="true"><span></span></div>
+      <button type="button" class="button primary finale-return-button">${tr('返回标题','RETURN TO TITLE')}</button>
+    </div>`;
+  screen.append(endScreen);
+  endScreen.querySelector('.finale-return-button').addEventListener('click', () => location.reload());
+  endScreen.querySelector('.finale-return-button').focus();
+}
+
+function showTrueEndingFarewell() {
+  clear('true-farewell', 'A TOMORROW THAT REMEMBERS','TRUE ENDING / A TOMORROW THAT REMEMBERS');
+  paragraph(tr(
+    'MILO：记录已保存。自动清理规则已关闭。还有其他需要我做的吗？',
+    'MILO: Record saved. Automatic cleanup rules disabled. Is there anything else I can do?'
+  ),'finale-milo-line');
+  paragraph(tr(
+    'ERIS：暂时不用。你可以像以前一样待在这里。',
+    'ERIS: Not for now. You can stay here, just like before.'
+  ),'finale-inner');
+  paragraph(tr(
+    'MILO：好的。我会一直待在这里。',
+    'MILO: Okay. I’ll be right here.'
+  ),'finale-milo-line');
+  paragraph(tr('ERIS：Milo？','ERIS: Milo?'),'finale-inner');
+  paragraph(tr('MILO：嗯？','MILO: Yes?'),'finale-milo-line');
+  paragraph(tr('ERIS：谢谢你。','ERIS: Thank you.'),'finale-inner');
+  paragraph(tr('有些事情无法改变，但不必被遗忘。','Some things cannot be undone. But they don’t have to be forgotten.'),'finale-inner');
+  button(tr('返回标题','Return to Title'),()=>showFinalEndScreen('true'));
+}
+
+function showEndingCard(type,heading,subheading) {
+  clear('ending-card',heading,type);
+  title.textContent=heading;
+  paragraph(subheading,'finale-inner');
+  button(tr('返回标题','Return to Title'),()=>location.reload());
+}
+
+
+  function showBadEndingTitle() {
+    clear('bad-title','BAD ENDING','COMPLETE ERASURE');
+    paragraph(tr(
+      '你选择删除最后一份记录。Milo 完成了清理，而 Eris 的过去也随之消失。',
+      'You chose to delete the final record. Milo completed the cleanup, and Eris’s past disappeared with it.'
+    ),'finale-inner');
+    button(tr('继续','Continue'),showBadEndingEpilogue);
+  }
+  function showBadEndingEpilogue() {
+    clear('bad-ending','COMPLETE ERASURE','BAD ENDING');
+    paragraph(tr('MILO：清理完成。所有记录均已删除。','MILO: Cleanup complete. All records have been removed.'),'finale-milo-line');
+    paragraph(tr('ERIS：终于……什么都不剩了。','ERIS: Finally... nothing is left.'),'finale-inner');
+    paragraph(tr('MILO：你好！我应该怎么称呼你？','MILO: Hello! What should I call you?'),'finale-milo-line');
+    paragraph(tr('一切都已清理干净。什么也没有留下。','Everything is clean. Nothing remains.'),'finale-inner');
+    button(tr('返回标题','Return to Title'),()=>showFinalEndScreen('bad'));
+  }
 
   function eraseEnding() {
-    clear('erased',tr('终于，干净了。','Finally. Clean.'),'BE / COMPLETE ERASURE');
-    paragraph(tr('MILO：谢谢你。现在，最后一份记忆也交给我吧。','MILO: Thank you. Now give me the last memory, too.'));
-    paragraph(tr('我听见自己的名字，像一个再也想不起含义的文件名。','I hear my name like a filename whose meaning I can no longer recall.'),'finale-inner');
+    if (phase !== 'choice') return;
+    clear('erased',tr('终于，干净了。','Finally. Clean.'),'BAD ENDING / COMPLETE ERASURE');
+    paragraph(tr('MILO：谢谢你。现在，最后一份记忆也交给我吧。','MILO: Thank you. Now give me the last memory, too.'),'finale-milo-line');
+    paragraph(tr('ERIS：终于……什么都不剩了。','ERIS: Finally... nothing is left.'),'finale-inner');
     setTimeout(swallowScreen,1500);
   }
   function swallowScreen() {
@@ -79,7 +223,11 @@ function keepEnding() {
     const swallowing=document.createElement('div');swallowing.className='screen-swallow';swallowing.setAttribute('aria-label',tr('Milo 张嘴吞下整个屏幕','Milo opens its mouth and swallows the screen'));
     swallowing.innerHTML='<div class="swallow-avatar"><div class="swallow-mouth"></div></div><p>NO USER PROFILE FOUND</p>';
     const avatar=swallowing.querySelector('.swallow-avatar');avatar.prepend(milo);talk('','waiting');screen.append(swallowing);
-    setTimeout(()=>location.reload(),4600);
+    setTimeout(()=>{
+      swallowing.remove();
+      screen.querySelector('#finale-milo').append(milo);
+      showBadEndingTitle();
+    },4600);
   }
   window.beginFinale=()=>{
     if(phase!=='dormant'||day!==6)return;
@@ -95,71 +243,9 @@ function keepEnding() {
     screen.showModal();talk(tr('还有最后一份。','One last file.'),'read');
   };
   screen.addEventListener('cancel',event=>event.preventDefault());
+
+  function rememberEnding() {
+    if (phase !== 'kept') return;
+    showTrueEndingTitle();
+  }
 })();
-
-
-
-function rememberEnding() {
-  phase = 'remembering';
-  screen.dataset.phase = phase;
-
-  const overlay = document.createElement('div');
-  overlay.className = 'remember-ending-overlay';
-
-  Object.assign(overlay.style, {
-    position: 'fixed',
-    inset: '0',
-    zIndex: '100000',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    background: '#000',
-    opacity: '0',
-    transition: 'opacity 1800ms ease',
-    pointerEvents: 'all'
-  });
-
-  const message = document.createElement('p');
-  message.textContent = tr(
-    '我会记住，然后面对它。',
-    'I will remember, and face it.'
-  );
-
-  Object.assign(message.style, {
-    margin: '0',
-    padding: '24px',
-    color: '#F5F2E9',
-    fontFamily: 'inherit',
-    fontSize: 'clamp(16px, 2.5vw, 22px)',
-    letterSpacing: '0.08em',
-    textAlign: 'center',
-    opacity: '0',
-    transition: 'opacity 1500ms ease'
-  });
-
-  overlay.append(message);
-  document.body.append(overlay);
-
-  // 先确保浏览器完成初始状态绘制，再启动黑屏渐变
-  overlay.getBoundingClientRect();
-
-  requestAnimationFrame(() => {
-    overlay.style.opacity = '1';
-  });
-
-  // 黑屏完成后显示文字
-  setTimeout(() => {
-    message.style.opacity = '1';
-  }, 1900);
-
-  // 文字停留后淡出
-  setTimeout(() => {
-    message.style.opacity = '0';
-  }, 4700);
-
-  // 黑屏停留后返回标题
-  setTimeout(() => {
-    location.reload();
-  }, 6500);
-}
-

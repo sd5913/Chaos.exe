@@ -56,7 +56,7 @@ function ensureAppWindow(app) {
     win.querySelector('.window-title > span').textContent = '▣  ' + app;
     win.querySelector('.address-bar div').textContent = '▣  ' + app;
     win.querySelector('.area-header h1').textContent = app;
-    win.setAttribute('aria-label', app + ' 文件');
+    win.setAttribute('aria-label', app);
 
     // 新窗口逐层错开
     const offset = Math.min(appWindows.size, 5) * 28;
@@ -69,6 +69,62 @@ function ensureAppWindow(app) {
     win.addEventListener('pointerdown', () => {
       if (!win.hidden) setActiveWindow(app, win);
     });
+
+    // Drag application windows by their title bar. Window controls remain clickable.
+    const titleBar = win.querySelector('.window-title');
+    if (titleBar) {
+      titleBar.style.cursor = 'grab';
+      titleBar.style.touchAction = 'none';
+
+      let dragState = null;
+      titleBar.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || event.target.closest('button')) return;
+        if (win.hidden) return;
+
+        setActiveWindow(app, win);
+        const parent = win.offsetParent || win.parentElement;
+        const parentRect = parent.getBoundingClientRect();
+        const winRect = win.getBoundingClientRect();
+
+        dragState = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          left: winRect.left - parentRect.left,
+          top: winRect.top - parentRect.top,
+          parent,
+          parentRect
+        };
+        titleBar.setPointerCapture(event.pointerId);
+        titleBar.style.cursor = 'grabbing';
+        event.preventDefault();
+      });
+
+      titleBar.addEventListener('pointermove', event => {
+        if (!dragState || event.pointerId !== dragState.pointerId) return;
+        const maxLeft = Math.max(0, dragState.parent.clientWidth - win.offsetWidth);
+        const maxTop = Math.max(0, dragState.parent.clientHeight - titleBar.offsetHeight);
+        const nextLeft = dragState.left + event.clientX - dragState.startX;
+        const nextTop = dragState.top + event.clientY - dragState.startY;
+        win.style.left = `${Math.min(maxLeft, Math.max(0, nextLeft))}px`;
+        win.style.top = `${Math.min(maxTop, Math.max(0, nextTop))}px`;
+      });
+
+      const stopDragging = event => {
+        if (!dragState || event.pointerId !== dragState.pointerId) return;
+        dragState = null;
+        titleBar.style.cursor = 'grab';
+        if (titleBar.hasPointerCapture(event.pointerId)) {
+          titleBar.releasePointerCapture(event.pointerId);
+        }
+      };
+      titleBar.addEventListener('pointerup', stopDragging);
+      titleBar.addEventListener('pointercancel', stopDragging);
+      titleBar.addEventListener('lostpointercapture', () => {
+        dragState = null;
+        titleBar.style.cursor = 'grab';
+      });
+    }
 
     win.querySelector('#minimize-folder').onclick = () => {
       hideAppWindow(app);
@@ -207,7 +263,8 @@ function hideAllAppWindows() {
 }
 function searchHint() {
   const apps=[...new Set(storyDays[day].files.filter(f=>!hasReviewed(f)).map(fileApp))];
-  return apps.length ? `今天还有文件在：${apps.join('、')}。双击桌面应用寻找，打开后再决定是否清理。` : '今天的文件都看过了；达到清理目标后就能完成当天。';
+  const separator = gameLanguage === 'zh' ? '、' : ', ';
+  return apps.length ? `今天还有文件在：${apps.join(separator)}。双击桌面应用寻找，打开后再决定是否清理。` : '今天的文件都看过了；达到清理目标后就能完成当天。';
 }
 const finishDay = document.createElement('button');
 finishDay.className = 'button primary'; finishDay.textContent = '完成当天 →'; finishDay.hidden = true;
@@ -337,7 +394,8 @@ function showCompanion(lines, anchor, host = document.body, uneasy = false) {
   companion.hidden = false; miloBubble.hidden = false;
   companion.classList.toggle('is-uneasy', uneasy);
   companion.append(milo); host.append(companion);
-  dialogueLines = lines; dialogueIndex = 0; companionAnchor = anchor;
+  dialogueLines = gameLanguage === 'en' ? lines.map(line => translateGameText(line)) : lines;
+  dialogueIndex = 0; companionAnchor = anchor;
   miloBubble.querySelector('p').replaceChildren();
   advanceDialogue(false);
 }
@@ -414,7 +472,7 @@ function updateIntro(){
   intro.querySelector('p').textContent=searchHint();
 }
 function talk(text, mood='idle') {
-  speech.textContent = text;
+  speech.textContent = gameLanguage === 'en' ? translateGameText(text) : text;
   milo.className = 'milo ' + (day >= 4 && mood === 'happy' ? 'read' : mood);
   milo.dataset.corruption = String(Math.max(0, day - 2));
   milo.setAttribute('aria-label', day >= 3 ? `Milo：异常阶段 ${day - 2}` : '桌宠 Milo');
@@ -474,7 +532,7 @@ function guideAfterFeeding(file) {
     guideTarget = anchor; anchor.classList.add('milo-suggested'); positionCompanion();
   } else talk(message);
 }
-function toast(text) { const el=$('#toast'); el.textContent=text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3500); }
+function toast(text) { const el=$('#toast'); el.textContent=gameLanguage === 'en' ? translateGameText(text) : text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3500); }
 function key(file) {
   return day + ':' + file[0];
 }
@@ -553,23 +611,83 @@ function updateFeedQueue() {
 
     item.type = 'button';
     item.className = 'desktop-feed-file';
-    item.draggable = true;
-
+    // Use pointer-driven dragging instead of relying only on native HTML5 drag.
+    // Native dragging of buttons can be inconsistent across browser/locale setups.
+    item.draggable = false;
     item.textContent = '▤ ' + file[0];
     item.setAttribute(
       'aria-label',
       '待投喂文件：' + file[0] + '，拖拽到 Milo 进行投喂'
     );
 
-    item.addEventListener('dragstart', event => {
-      if (states[key(file)] !== 'ready') {
-        event.preventDefault();
-        return;
+    let pointerDrag = null;
+    item.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || states[key(file)] !== 'ready') return;
+      pointerDrag = {
+        id: event.pointerId,
+        startX: event.clientX,
+        startY: event.clientY,
+        active: false,
+        ghost: null
+      };
+      // Keep receiving pointermove/pointerup even after the pointer leaves the card.
+      item.setPointerCapture(event.pointerId);
+      event.preventDefault();
+    });
+
+    item.addEventListener('pointermove', event => {
+      if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
+      const dx = event.clientX - pointerDrag.startX;
+      const dy = event.clientY - pointerDrag.startY;
+
+      if (!pointerDrag.active && Math.hypot(dx, dy) < 7) return;
+      if (!pointerDrag.active) {
+        pointerDrag.active = true;
+        pointerDrag.ghost = document.createElement('div');
+        pointerDrag.ghost.className = 'desktop-feed-drag-ghost';
+        pointerDrag.ghost.textContent = item.textContent;
+        document.body.append(pointerDrag.ghost);
+        item.classList.add('is-dragging');
+        target.classList.add('drag-over');
       }
 
-      event.dataTransfer.setData('text/plain', file[0]);
-      event.dataTransfer.effectAllowed = 'move';
+      event.preventDefault();
+      pointerDrag.ghost.style.left = `${event.clientX + 12}px`;
+      pointerDrag.ghost.style.top = `${event.clientY + 12}px`;
+
+      const rect = target.getBoundingClientRect();
+      const overTarget = event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+      target.classList.toggle('drag-over', overTarget);
     });
+
+    const finishPointerDrag = event => {
+      if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
+      const wasDragging = pointerDrag.active;
+      const rect = target.getBoundingClientRect();
+      const droppedOnMilo = wasDragging &&
+        event.clientX >= rect.left && event.clientX <= rect.right &&
+        event.clientY >= rect.top && event.clientY <= rect.bottom;
+
+      pointerDrag.ghost?.remove();
+      item.classList.remove('is-dragging');
+      target.classList.remove('drag-over');
+      pointerDrag = null;
+
+      if (droppedOnMilo && states[key(file)] === 'ready') {
+        feed(file);
+      }
+    };
+    item.addEventListener('pointerup', finishPointerDrag);
+    const cancelPointerDrag = event => {
+      if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
+      pointerDrag.ghost?.remove();
+      item.classList.remove('is-dragging');
+      target.classList.remove('drag-over');
+      pointerDrag = null;
+    };
+    item.addEventListener('pointercancel', cancelPointerDrag);
+    item.addEventListener('lostpointercapture', cancelPointerDrag);
 
     feedQueue.append(item);
   });
@@ -589,7 +707,7 @@ function render() {
   folder.querySelector('.window-title > span').textContent='▣  '+currentApp;
   folder.querySelector('.address-bar div').textContent='▣  '+currentApp;
   folder.querySelector('.area-header h1').textContent=currentApp;
-  folder.setAttribute('aria-label',currentApp+' 文件');
+  folder.setAttribute('aria-label',currentApp);
   appFiles.forEach(file=>{
     const state=states[key(file)] || 'new', row=document.createElement('div');
     row.className='file-row'+(state==='ready'?' ready':''); row.tabIndex=0; row.setAttribute('role','button');
