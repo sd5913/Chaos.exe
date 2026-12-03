@@ -267,15 +267,7 @@ button {
    WINDOW BASE
 ========================================= */
 
-.window {
-  background: var(--ivory);
-  border: 1px solid var(--deep-blue);
-  box-shadow:
-    2px 2px 0 #FFFFFF,
-    4px 4px 0 #3157A455,
-    8px 10px 0 #3157A422,
-    0 18px 45px #34577B30;
-}
+c
 
 .window-title {
   height: 32px;
@@ -2120,3 +2112,261 @@ body[data-day="6"] #milo[data-sprite="eat"] canvas, body[data-day="7"] #milo[dat
 body[data-day="4"] #milo[data-sprite="eat"] canvas { filter: url(#sprite-paper-cutout) saturate(.8) brightness(.95); }
 
 .desktop-feed-file{position:fixed;left:38%;top:62%;z-index:35;max-width:320px;padding:18px;background:#fff4ce;border:3px solid #536788;cursor:grab;overflow-wrap:anywhere}
+
+/* Multiple independent application windows */
+.app-window-instance {
+  position: absolute;
+}
+
+.window.is-active-window {
+  z-index: 30;
+}
+
+
+/* =================================
+   CLEAN.exe desktop feeding queue
+   ================================= */
+
+.desktop-feed-queue {
+  position: fixed;
+  left: 38%;
+  top: 62%;
+  z-index: 10 !important;
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+
+  width: min(320px, 42vw);
+  max-height: 30vh;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+.desktop-feed-queue[hidden] {
+  display: none !important;
+}
+
+.desktop-feed-queue .desktop-feed-file {
+  position: relative;
+  left: auto;
+  top: auto;
+  display: block;
+  width: 100%;
+  max-width: 320px;
+  padding: 12px 16px;
+
+  color: #263752;
+  background: #fff4ce;
+  border: 2px solid #536788;
+  border-radius: 8px;
+
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  overflow-wrap: anywhere;
+
+  cursor: grab;
+  box-shadow: 3px 3px 0 rgba(40, 54, 78, .18);
+}
+
+.desktop-feed-queue .desktop-feed-file:hover {
+  background: #ffe69a;
+  transform: translateY(-2px);
+}
+
+.desktop-feed-queue .desktop-feed-file:active {
+  cursor: grabbing;
+}
+
+body.horror-mode .desktop-feed-queue .desktop-feed-file {
+  color: #f4eddf;
+  background: #293346;
+  border-color: #8994a8;
+}
+
+body.horror-mode .desktop-feed-queue .desktop-feed-file:hover {
+  background: #3a4559;
+}
+
+/* =================================
+   Window stacking order
+   ================================= */
+
+/* Application windows */
+.files-window,
+.app-window-instance {
+  z-index: 20;
+}
+
+/* Ordinary file preview */
+#dialog-backdrop {
+  z-index: 1000 !important;
+}
+
+/* Image preview uses the browser Top Layer */
+/* Window title bar controls */
+.files-window .window-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.files-window .window-title > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.files-window .window-control {
+  flex-shrink: 0;
+}
+
+/* =================================
+   Window title bar controls
+   ================================= */
+
+.files-window .window-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.files-window .window-title > div {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: auto;
+}
+
+.files-window .window-control {
+  flex-shrink: 0;
+}
+
+/* =================================
+   Multiple application windows
+   ================================= */
+
+.files-window,
+.app-window-instance {
+  position: absolute;
+}
+
+/* =================================
+   Taskbar application buttons
+   ================================= */
+
+.task-apps {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 55%;
+  overflow-x: auto;
+}
+
+.task-app-button {
+  flex: 0 1 auto;
+  min-width: 90px;
+  max-width: 170px;
+  height: 32px;
+  padding: 0 12px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+
+  background: #DCDACD;
+  border: 2px solid;
+  border-color: #9295A0 white white #9295A0;
+  color: #4D6080;
+
+  font: 600 10px 'DM Mono', monospace;
+  box-shadow: inset 1px 1px #FFFFFF;
+  cursor: pointer;
+}
+
+.task-app-button.task-active {
+  background: #FDF8E8;
+  border-color: white #9295A0 #9295A0 white;
+  color: #3157A4;
+  box-shadow: inset 1px 1px white;
+}
+
+.task-app-button:hover {
+  background: #FDF8E8;
+}
+/* Finale action buttons — improve text contrast */
+.finale-actions button {
+  color: #F4EDDF !important;
+}
+
+#erase-final-evidence {
+  color: #F4EDDF !important;
+}
+
+
+/* Desktop pending-file count badges */
+.desktop-icon {
+  position: relative;
+}
+
+
+/* Desktop pending-file count badges */
+.desktop-icon {
+  position: relative;
+}
+
+
+/* Desktop pending-file count badges */
+.desktop-icon {
+  position: relative;
+}
+
+.desktop-badge {
+  position: absolute;
+  top: -3px;
+  right: 5px;
+  z-index: 2;
+
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  padding: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+
+  border: 1px solid #F8F1E2;
+  border-radius: 50%;
+  background: #A2B5BD;
+  color: #FFFDF5;
+
+  font-family: 'DM Sans', sans-serif;
+  font-size: 10px;
+  font-weight: 400;
+  line-height: 19px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+
+  box-shadow: 0 1px 2px #26364A18;
+  pointer-events: none;
+}
+
+.desktop-badge[hidden] {
+  display: none;
+}
+
+
+
+/* Day 5+ — Keep image preview delete button in horror-mode style */
+body.horror-mode .image-viewer-actions button.button.primary {
+  background-color: #647795;
+  border-color: #647795;
+  color: #E5E7E9;
+}
+
+

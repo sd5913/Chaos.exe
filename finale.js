@@ -49,12 +49,25 @@
     button(tr('保留终极文件 · 停止清理','Keep the final file · Stop cleanup'),keepEnding);
     const erase=button(tr('删除终极文件 · 忘记一切','Delete the final file · Forget everything'),eraseEnding,true);erase.id='erase-final-evidence';
   }
-  function keepEnding() {
-    clear('kept',tr('留下来，才有明天。','A tomorrow that remembers.'),'ENDING / MEMORY RETAINED');
-    paragraph(tr('Eris 把终极文件复制到新的档案中，开始记录经过。那些被删除的文件不会自动回来，但我知道了它们曾经存在，也知道自己做过什么。','Eris copies the final file into a new archive and begins writing an account. The deleted files do not return, but their existence and Eris’s responsibility will no longer be denied.'));
-    paragraph(tr('Milo 的笑容停住了。\n“清理已停止。还有什么需要我做的吗？”\n\n“有。让我记住。”','Milo’s smile stops.\n“Cleanup stopped. Is there anything else I should do?”\n\n“Yes. Let me remember.”'));
-    button(tr('回到标题','Return to title'),()=>location.reload());
-  }
+ 
+
+function keepEnding() {
+  clear('kept',tr('留下来，才有明天。','A tomorrow that remembers.'),'ENDING / MEMORY RETAINED');
+
+  paragraph(tr(
+    'Eris 把终极文件复制到新的档案中，开始记录经过。那些被删除的文件不会自动回来，但我知道了它们曾经存在，也知道自己做过什么。',
+    'Eris copies the final file into a new archive and begins writing an account. The deleted files do not return, but their existence and Eris’s responsibility will no longer be denied.'
+  ));
+
+  paragraph(tr(
+    'Milo 的笑容停住了。\n“清理已停止。还有什么需要我做的吗？”',
+    'Milo’s smile stops.\n“Cleanup stopped. Is there anything else I should do?”'
+  ));
+
+  button(tr('有，让我记住','Yes. Let me remember'),rememberEnding);
+}
+
+
   function eraseEnding() {
     clear('erased',tr('终于，干净了。','Finally. Clean.'),'BE / COMPLETE ERASURE');
     paragraph(tr('MILO：谢谢你。现在，最后一份记忆也交给我吧。','MILO: Thank you. Now give me the last memory, too.'));
@@ -83,3 +96,70 @@
   };
   screen.addEventListener('cancel',event=>event.preventDefault());
 })();
+
+
+
+function rememberEnding() {
+  phase = 'remembering';
+  screen.dataset.phase = phase;
+
+  const overlay = document.createElement('div');
+  overlay.className = 'remember-ending-overlay';
+
+  Object.assign(overlay.style, {
+    position: 'fixed',
+    inset: '0',
+    zIndex: '100000',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    background: '#000',
+    opacity: '0',
+    transition: 'opacity 1800ms ease',
+    pointerEvents: 'all'
+  });
+
+  const message = document.createElement('p');
+  message.textContent = tr(
+    '我会记住，然后面对它。',
+    'I will remember, and face it.'
+  );
+
+  Object.assign(message.style, {
+    margin: '0',
+    padding: '24px',
+    color: '#F5F2E9',
+    fontFamily: 'inherit',
+    fontSize: 'clamp(16px, 2.5vw, 22px)',
+    letterSpacing: '0.08em',
+    textAlign: 'center',
+    opacity: '0',
+    transition: 'opacity 1500ms ease'
+  });
+
+  overlay.append(message);
+  document.body.append(overlay);
+
+  // 先确保浏览器完成初始状态绘制，再启动黑屏渐变
+  overlay.getBoundingClientRect();
+
+  requestAnimationFrame(() => {
+    overlay.style.opacity = '1';
+  });
+
+  // 黑屏完成后显示文字
+  setTimeout(() => {
+    message.style.opacity = '1';
+  }, 1900);
+
+  // 文字停留后淡出
+  setTimeout(() => {
+    message.style.opacity = '0';
+  }, 4700);
+
+  // 黑屏停留后返回标题
+  setTimeout(() => {
+    location.reload();
+  }, 6500);
+}
+
