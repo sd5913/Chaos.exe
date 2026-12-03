@@ -56,7 +56,7 @@ function ensureAppWindow(app) {
     win.querySelector('.window-title > span').textContent = '▣  ' + app;
     win.querySelector('.address-bar div').textContent = '▣  ' + app;
     win.querySelector('.area-header h1').textContent = app;
-    win.setAttribute('aria-label', app + ' 文件');
+    win.setAttribute('aria-label', app);
 
     // 新窗口逐层错开
     const offset = Math.min(appWindows.size, 5) * 28;
@@ -69,6 +69,62 @@ function ensureAppWindow(app) {
     win.addEventListener('pointerdown', () => {
       if (!win.hidden) setActiveWindow(app, win);
     });
+
+    // Drag application windows by their title bar. Window controls remain clickable.
+    const titleBar = win.querySelector('.window-title');
+    if (titleBar) {
+      titleBar.style.cursor = 'grab';
+      titleBar.style.touchAction = 'none';
+
+      let dragState = null;
+      titleBar.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || event.target.closest('button')) return;
+        if (win.hidden) return;
+
+        setActiveWindow(app, win);
+        const parent = win.offsetParent || win.parentElement;
+        const parentRect = parent.getBoundingClientRect();
+        const winRect = win.getBoundingClientRect();
+
+        dragState = {
+          pointerId: event.pointerId,
+          startX: event.clientX,
+          startY: event.clientY,
+          left: winRect.left - parentRect.left,
+          top: winRect.top - parentRect.top,
+          parent,
+          parentRect
+        };
+        titleBar.setPointerCapture(event.pointerId);
+        titleBar.style.cursor = 'grabbing';
+        event.preventDefault();
+      });
+
+      titleBar.addEventListener('pointermove', event => {
+        if (!dragState || event.pointerId !== dragState.pointerId) return;
+        const maxLeft = Math.max(0, dragState.parent.clientWidth - win.offsetWidth);
+        const maxTop = Math.max(0, dragState.parent.clientHeight - titleBar.offsetHeight);
+        const nextLeft = dragState.left + event.clientX - dragState.startX;
+        const nextTop = dragState.top + event.clientY - dragState.startY;
+        win.style.left = `${Math.min(maxLeft, Math.max(0, nextLeft))}px`;
+        win.style.top = `${Math.min(maxTop, Math.max(0, nextTop))}px`;
+      });
+
+      const stopDragging = event => {
+        if (!dragState || event.pointerId !== dragState.pointerId) return;
+        dragState = null;
+        titleBar.style.cursor = 'grab';
+        if (titleBar.hasPointerCapture(event.pointerId)) {
+          titleBar.releasePointerCapture(event.pointerId);
+        }
+      };
+      titleBar.addEventListener('pointerup', stopDragging);
+      titleBar.addEventListener('pointercancel', stopDragging);
+      titleBar.addEventListener('lostpointercapture', () => {
+        dragState = null;
+        titleBar.style.cursor = 'grab';
+      });
+    }
 
     win.querySelector('#minimize-folder').onclick = () => {
       hideAppWindow(app);
@@ -207,7 +263,8 @@ function hideAllAppWindows() {
 }
 function searchHint() {
   const apps=[...new Set(storyDays[day].files.filter(f=>!hasReviewed(f)).map(fileApp))];
-  return apps.length ? `今天还有文件在：${apps.join('、')}。双击桌面应用寻找，打开后再决定是否清理。` : '今天的文件都看过了；达到清理目标后就能完成当天。';
+  const separator = gameLanguage === 'zh' ? '、' : ', ';
+  return apps.length ? `今天还有文件在：${apps.join(separator)}。双击桌面应用寻找，打开后再决定是否清理。` : '今天的文件都看过了；达到清理目标后就能完成当天。';
 }
 const finishDay = document.createElement('button');
 finishDay.className = 'button primary'; finishDay.textContent = '完成当天 →'; finishDay.hidden = true;
@@ -337,7 +394,8 @@ function showCompanion(lines, anchor, host = document.body, uneasy = false) {
   companion.hidden = false; miloBubble.hidden = false;
   companion.classList.toggle('is-uneasy', uneasy);
   companion.append(milo); host.append(companion);
-  dialogueLines = lines; dialogueIndex = 0; companionAnchor = anchor;
+  dialogueLines = gameLanguage === 'en' ? lines.map(line => translateGameText(line)) : lines;
+  dialogueIndex = 0; companionAnchor = anchor;
   miloBubble.querySelector('p').replaceChildren();
   advanceDialogue(false);
 }
@@ -414,7 +472,7 @@ function updateIntro(){
   intro.querySelector('p').textContent=searchHint();
 }
 function talk(text, mood='idle') {
-  speech.textContent = text;
+  speech.textContent = gameLanguage === 'en' ? translateGameText(text) : text;
   milo.className = 'milo ' + (day >= 4 && mood === 'happy' ? 'read' : mood);
   milo.dataset.corruption = String(Math.max(0, day - 2));
   milo.setAttribute('aria-label', day >= 3 ? `Milo：异常阶段 ${day - 2}` : '桌宠 Milo');
@@ -474,7 +532,7 @@ function guideAfterFeeding(file) {
     guideTarget = anchor; anchor.classList.add('milo-suggested'); positionCompanion();
   } else talk(message);
 }
-function toast(text) { const el=$('#toast'); el.textContent=text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3500); }
+function toast(text) { const el=$('#toast'); el.textContent=gameLanguage === 'en' ? translateGameText(text) : text; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),3500); }
 function key(file) {
   return day + ':' + file[0];
 }
@@ -589,7 +647,7 @@ function render() {
   folder.querySelector('.window-title > span').textContent='▣  '+currentApp;
   folder.querySelector('.address-bar div').textContent='▣  '+currentApp;
   folder.querySelector('.area-header h1').textContent=currentApp;
-  folder.setAttribute('aria-label',currentApp+' 文件');
+  folder.setAttribute('aria-label',currentApp);
   appFiles.forEach(file=>{
     const state=states[key(file)] || 'new', row=document.createElement('div');
     row.className='file-row'+(state==='ready'?' ready':''); row.tabIndex=0; row.setAttribute('role','button');
