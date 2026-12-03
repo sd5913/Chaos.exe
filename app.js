@@ -417,7 +417,7 @@ function talk(text, mood='idle') {
   speech.textContent = text;
   milo.className = 'milo ' + (day >= 4 && mood === 'happy' ? 'read' : mood);
   milo.dataset.corruption = String(Math.max(0, day - 2));
-  milo.setAttribute('aria-label', day >= 3 ? `Milo：异常阶段 ${day - 2}` : '桌宠 Milo');
+  milo.setAttribute('aria-label', gameLanguage==='en' ? (day>=3 ? `Milo: corruption stage ${day-2}` : 'Milo') : (day>=3 ? `Milo：异常阶段 ${day-2}` : '桌宠 Milo'));
 }
 let feedingSequence = 0;
 let lastFoodLine = '', lastFedLine = '';
@@ -589,7 +589,7 @@ function render() {
   folder.querySelector('.window-title > span').textContent='▣  '+currentApp;
   folder.querySelector('.address-bar div').textContent='▣  '+currentApp;
   folder.querySelector('.area-header h1').textContent=currentApp;
-  folder.setAttribute('aria-label',currentApp+' 文件');
+  folder.setAttribute('aria-label',currentApp+(gameLanguage==='en'?' files':' 文件'));
   appFiles.forEach(file=>{
     const state=states[key(file)] || 'new', row=document.createElement('div');
     row.className='file-row'+(state==='ready'?' ready':''); row.tabIndex=0; row.setAttribute('role','button');
@@ -1201,7 +1201,7 @@ function openFolder(app = 'My Files') {
   }
 }
 $('#intro-open').onclick=()=>openFolder('My Files');$('#open-folder').ondblclick=()=>openFolder('My Files');$('#open-folder').onclick=()=>toast('双击打开 My Files');
-document.querySelectorAll('.decorative-icon').forEach(icon=>{const name=icon.querySelectorAll('span')[1].textContent.trim();icon.setAttribute('role','button');icon.tabIndex=0;icon.setAttribute('aria-label','打开 '+name);icon.ondblclick=()=>openFolder(name);icon.onclick=()=>{if(matchMedia('(max-width:760px)').matches)openFolder(name);else toast('双击打开 '+name)};icon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFolder(name)}};});
+document.querySelectorAll('.decorative-icon').forEach(icon=>{const name=icon.querySelectorAll('span')[1].textContent.trim();icon.setAttribute('role','button');icon.tabIndex=0;icon.setAttribute('aria-label',gameLanguage==='en'?'Open '+name:'打开 '+name);icon.ondblclick=()=>openFolder(name);icon.onclick=()=>{if(matchMedia('(max-width:760px)').matches)openFolder(name);else toast('双击打开 '+name)};icon.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openFolder(name)}};});
 $('#start-button').onclick=()=>openFolder('My Files');
 $('#open-goal').onclick=()=>toast(`今日目标：释放 ${storyDays[day].goal} 单位，目前 ${released} 单位。`);
 
