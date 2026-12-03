@@ -7,6 +7,7 @@
   const meltSource = document.createElement('canvas');
   meltSource.width = meltSource.height = 320;
   const meltContext = meltSource.getContext('2d');
+  const fangMouth=new Image();fangMouth.src='assets/milo/flat-fang-mouth.png';
   const sheets = {};
   const definitions = {
     idle: {file:'idle.jpg', columns:6, rows:2, frames:12},
@@ -28,6 +29,13 @@
     lastTime = time;
     const waiting = milo.classList.contains('waiting'), eating = milo.classList.contains('eat');
     const feeding = waiting || eating;
+    if(feeding && day>=3 && fangMouth.complete && fangMouth.naturalWidth){
+      context.clearRect(0,0,320,320);
+      const pulse=eating&&!matchMedia('(prefers-reduced-motion: reduce)').matches?Math.sin(time/170)*2:0;
+      context.drawImage(fangMouth,220,40,850,1070,42-pulse/2,12,236+pulse,296);
+      milo.dataset.sprite='flat-fang-mouth';milo.dataset.melting='false';milo.dataset.corruptEating='true';
+      return;
+    }
     const state = feeding ? (day >= 3 ? 'eat' : 'idle')
       : day >= 5 ? 'hollow' : day === 4 ? 'fixed' : day === 3 ? 'glitch'
       : milo.classList.contains('sleepy') ? 'sleepy'
