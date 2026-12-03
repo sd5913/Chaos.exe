@@ -2370,3 +2370,199 @@ body.horror-mode .image-viewer-actions button.button.primary {
 }
 
 
+
+
+/* =========================================
+   FINAL ENDING SCREENS — PIXEL OS STYLE
+   Full-black ending cards using the game's
+   Fusion Pixel typeface and stepped motion.
+========================================= */
+.finale-window.finale-ending-screen {
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  background: #000;
+  color: #f4f0df;
+  box-shadow: none;
+}
+.finale-window.finale-ending-screen::backdrop { background: #000; }
+.finale-window.finale-ending-screen > .window-title,
+.finale-window.finale-ending-screen > .finale-layout { display: none !important; }
+.finale-end-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 28px;
+  background: #000;
+  color: #f4f0df;
+  font-family: 'Fusion Pixel', monospace !important;
+}
+.finale-end-content {
+  width: min(900px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.finale-end-kicker {
+  margin: 0 0 clamp(26px, 6vh, 58px);
+  color: #777b80;
+  font-size: clamp(9px, 1.1vw, 12px);
+  letter-spacing: .08em;
+}
+.finale-end-title {
+  position: relative;
+  margin: 0;
+  color: #f4f0df;
+  font-family: 'Fusion Pixel', monospace !important;
+  font-size: clamp(28px, 6.5vw, 76px);
+  font-weight: normal;
+  line-height: 1.35;
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+  text-shadow: 3px 3px 0 #34383d;
+  image-rendering: pixelated;
+}
+.finale-end-subtitle {
+  margin: clamp(14px, 2.5vh, 24px) 0 0;
+  color: #a8a69c;
+  font-family: 'Fusion Pixel', monospace !important;
+  font-size: clamp(10px, 1.6vw, 16px);
+  line-height: 1.8;
+  letter-spacing: .04em;
+}
+.finale-end-rule {
+  width: min(360px, 55vw);
+  height: 1px;
+  margin: clamp(28px, 6vh, 56px) 0 clamp(30px, 6vh, 58px);
+  background: #484848;
+  position: relative;
+}
+.finale-end-rule span {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  left: calc(50% - 2px);
+  top: -2px;
+  background: #bdb9aa;
+}
+.finale-return-button.button {
+  min-width: min(280px, 80vw);
+  padding: 13px 22px;
+  border: 2px solid #a8a69c;
+  border-radius: 0;
+  background: #101010;
+  color: #f4f0df !important;
+  font-family: 'Fusion Pixel', monospace !important;
+  font-size: clamp(10px, 1.35vw, 14px);
+  letter-spacing: .025em;
+  box-shadow: 3px 3px 0 #555;
+  cursor: pointer;
+}
+.finale-return-button.button:hover,
+.finale-return-button.button:focus-visible {
+  background: #292929;
+  outline: 2px solid #f4f0df;
+  outline-offset: 4px;
+}
+.finale-end-screen.is-bad-ending .finale-end-title {
+  animation: bad-ending-flicker 4.6s steps(1, end) infinite;
+}
+.finale-end-screen.is-bad-ending .finale-end-title::before,
+.finale-end-screen.is-bad-ending .finale-end-title::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.finale-end-screen.is-bad-ending .finale-end-title::before {
+  color: #ff4b59;
+  transform: translateX(-2px);
+  clip-path: inset(0 0 62% 0);
+  animation: bad-ending-red 3.8s steps(1, end) infinite;
+}
+.finale-end-screen.is-bad-ending .finale-end-title::after {
+  color: #55dce8;
+  transform: translateX(2px);
+  clip-path: inset(58% 0 0 0);
+  animation: bad-ending-cyan 3.1s steps(1, end) infinite;
+}
+.finale-end-screen.is-bad-ending .finale-end-rule {
+  animation: bad-ending-signal 5.2s steps(1, end) infinite;
+}
+@keyframes bad-ending-flicker {
+  0%, 18%, 20%, 57%, 59%, 100% { opacity: 1; transform: none; filter: none; }
+  19% { opacity: .78; transform: translateX(2px); }
+  58% { opacity: .9; transform: translateX(-3px) skewX(-1deg); filter: contrast(1.5); }
+  82% { opacity: .96; }
+}
+@keyframes bad-ending-red {
+  0%, 23%, 25%, 100% { clip-path: inset(0 0 100% 0); transform: translateX(-2px); }
+  24% { clip-path: inset(12% 0 62% 0); transform: translateX(-8px); }
+  63% { clip-path: inset(44% 0 42% 0); transform: translateX(-5px); }
+}
+@keyframes bad-ending-cyan {
+  0%, 41%, 43%, 100% { clip-path: inset(100% 0 0 0); transform: translateX(2px); }
+  42% { clip-path: inset(58% 0 12% 0); transform: translateX(7px); }
+  76% { clip-path: inset(20% 0 68% 0); transform: translateX(4px); }
+}
+@keyframes bad-ending-signal {
+  0%, 31%, 33%, 100% { opacity: 1; transform: none; }
+  32% { opacity: .35; transform: translateX(9px) scaleX(.82); }
+  71% { opacity: .6; transform: translateX(-6px) scaleX(1.06); }
+}
+@media (max-width: 600px) {
+  .finale-end-screen { padding: 20px; }
+  .finale-end-kicker { margin-bottom: 30px; }
+  .finale-end-title { font-size: clamp(25px, 8vw, 48px); }
+  .finale-end-subtitle { font-size: clamp(9px, 2.5vw, 12px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finale-end-screen.is-bad-ending .finale-end-title,
+  .finale-end-screen.is-bad-ending .finale-end-title::before,
+  .finale-end-screen.is-bad-ending .finale-end-title::after,
+  .finale-end-screen.is-bad-ending .finale-end-rule { animation: none !important; }
+}
+
+
+/* Reliable pointer-based desktop file dragging (mouse + touch). */
+.desktop-feed-queue .desktop-feed-file {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.desktop-feed-queue .desktop-feed-file.is-dragging {
+  opacity: .45;
+  transform: scale(.98);
+}
+.desktop-feed-drag-ghost {
+  position: fixed;
+  z-index: 20000;
+  width: min(320px, 42vw);
+  max-width: 320px;
+  padding: 12px 16px;
+  border: 2px solid #536788;
+  border-radius: 8px;
+  background: #fff4ce;
+  color: #263752;
+  box-shadow: 5px 7px 0 #1e3b6644;
+  font: inherit;
+  font-weight: 700;
+  pointer-events: none;
+  overflow-wrap: anywhere;
+}
+body.horror-mode .desktop-feed-drag-ghost {
+  background: #293346;
+  border-color: #8994a8;
+  color: #f4eddf;
+}

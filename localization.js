@@ -5,10 +5,144 @@ const uiPairs = {
  '双击打开':'Double-click to open','清理目标':'Cleanup goal','一切，从':'Everything begins','整理开始。':'with a clean slate.','打开一个文件，看看里面是什么，再决定要不要喂给 Milo。':'Open a file, inspect it, then decide whether to feed it to Milo.','这是虚拟桌面，所有文件均为游戏内容。':'A fictional desktop. All files are part of the game.','双击文件查看内容，然后做出选择。':'Double-click a file to inspect it, then make your choice.','我的文件':'My Files','虚拟桌面 / 仅供游戏演示':'Fictional desktop / Game demo','↓ 放在这里喂给 Milo':'↓ Drop here to feed Milo','把准备删除的文件拖到我这里':'Drag prepared files to me','释放':'Released','单位':'units','完成当天 →':'Finish day →','未查看':'Unread','已查看':'Viewed','待删除':'Ready to delete','已保留':'Kept','这个文件要怎么处理？':'What would you like to do with this file?','保留文件':'Keep file','准备删除':'Prepare deletion','喂给 Milo':'Feed Milo','选择“准备删除”后，拖动文件给 Milo；也可以用按钮喂给它。':'Prepare deletion, then drag the file to Milo or use Feed Milo.','继续游戏 →':'Continue →','继续聊 →':'Keep talking →','重新开始':'Start again','继续 →':'Continue →','进入下一天 →':'Next day →','保留记录':'Keep record','删除记录':'Delete record','最后一份记录':'The last record','今天的清理已完成':'Daily cleanup complete','图片加载失败，请关闭后重试。':'Image failed to load. Close and try again.','今天的文件都看过了；达到清理目标后就能完成当天。':'Every file has been viewed. Meet the cleanup target to finish the day.','我等着你。把准备删除的文件拖给我吧。':"I'll wait. Drag the prepared file to me.",'这个应用里暂时没有当天的文件。关闭窗口，看看其他应用。':'No files here today. Close this window and try another app.','双击打开 My Files':'Double-click to open My Files','怎么关掉了？你为什么不删除它呢？':"Why did you close it? Why won't you delete it?",'又留着？这些东西有什么好留的？我们不是说好要清理干净吗？':"Keeping it again? What's worth keeping? Didn't we agree to clean everything?",'你想把它们留给谁看？我已经提醒过你了。现在，回去删掉。':"Who are you keeping them for? I've already warned you. Go back and delete them.",'你以为关掉窗口，我就不知道你留下了什么？别再试探我。把文件交出来。':"You think closing the window hides what you've kept? Stop testing me. Hand over the file.",'拖给 Milo，或重新打开文件后点击“喂给 Milo”。':'Drag it to Milo, or reopen it and choose Feed Milo.','拖给 Milo，或双击文件后点击“喂给 Milo”。':'Drag it to Milo, or reopen it and choose Feed Milo.','拖给 Milo，或双击后点击“喂给 Milo”。':'Drag it to Milo, or reopen it and choose Feed Milo.','先双击文件，选择“准备删除”。':'Open the file first and choose Prepare deletion.'
 };
 Object.entries(uiPairs).forEach(([a,b])=>registerTranslation(a,b));
+
+// Additional English strings used by the static interface and runtime-generated UI.
+const additionalEnglishPairs = {
+  '打开 My Files 文件夹':'Open My Files folder',
+  '清理目标':'Cleanup goal',
+  '给回忆一点空间。':'Make room for memories.',
+  '双击左侧的 My Files 文件夹，和 Milo 一起开始今天的整理。':'Double-click the My Files folder on the left to start today’s cleanup with Milo.',
+  '打开 My Files':'Open My Files',
+  'My Files 文件夹':'My Files folder',
+  '一切，从':'Everything begins with',
+  '整理开始。':'a little cleanup.',
+  '我的文件':'My Files',
+  '虚拟桌面 / 仅供游戏演示':'Fictional desktop / For demonstration only',
+  'Milo 桌宠，文件拖放区域':'Milo desktop pet and file drop area',
+  '梨形桌宠 Milo':'Pear-shaped desktop pet Milo',
+  '嗨！我是 Milo。今天我们一起把电脑整理干净吧。':"Hi! I’m Milo. Let’s clean up this computer together today.",
+  '把准备删除的文件拖到我这里':'Drag files marked for deletion here',
+  '清理进度':'Cleanup progress',
+  '今天的文件都看过了；达到清理目标后就能完成当天。':'You’ve viewed every file today. Meet the cleanup goal to finish the day.',
+  '还需 30 MB':'30 MB remaining',
+  '关闭文件':'Close file',
+  '这个文件要怎么处理？':'What would you like to do with this file?',
+  '保留文件':'Keep file',
+  '准备删除':'Prepare deletion',
+  '选择“准备删除”后，拖动文件给 Milo；也可以用按钮喂给它。':'After choosing “Prepare deletion,” drag the file to Milo or use the Feed Milo button.',
+  '做得好。':'Well done.',
+  '今天干净多了。':'The desktop is much cleaner today.',
+  '你和 Milo 一起完成了第一次清理。':'You and Milo have completed your first cleanup.',
+  '有些文件留着，也许是有原因的。':'Some files may be worth keeping for a reason.',
+  '“有些文件留着，也许是有原因的。”':'“Some files may be worth keeping for a reason.”',
+  '再玩一次 ↻':'Play again ↻',
+  '听下一句 ↓':'Hear the next line ↓',
+  '双击打开 My Files':'Double-click to open My Files',
+  'STORY / 剧情提示':'STORY / Story',
+  '今日剧情':'Daily story',
+  '完成当天 →':'Finish day →',
+  '请先查看今天的全部文件，还剩 1 个未查看。':'Please view every file today. 1 file remains unread.',
+  '先双击文件，选择“准备删除”。':'Double-click a file first, then choose “Prepare deletion.”',
+  '这个文件已经准备删除，请从桌面拖到 Milo。':'This file is ready for deletion. Drag it from the desktop to Milo.',
+  '这个应用里暂时没有当天的文件。关闭窗口，看看其他应用。':'There are no files for today in this app. Close this window and check another app.',
+  '待删除':'Ready to delete',
+  '已保留':'Kept',
+  '已查看':'Viewed',
+  '未查看':'Unread',
+  '看起来很美味。快喂给我。':'That looks delicious. Feed it to me!',
+  '快让我尝尝吧。别让我等太久。':'Let me have a taste. Don’t keep me waiting.',
+  '这一份……我已经等很久了。':'This one… I’ve been waiting for it.',
+  '把它拖过来，我会吃得干干净净。':'Drag it over. I’ll eat every last bit.',
+  '看起来很美味！把它拖给我吧！':'That looks delicious! Drag it over to me!',
+  '快让我尝尝吧！啊——':'Let me try it! Ahh—',
+  '这一份闻起来不错，我已经准备好啦！':'This one smells good. I’m ready!',
+  '肚子咕咕叫了，把文件喂给我吧！':'My tummy is rumbling. Feed me a file!',
+  '吃干净了。去看看清理目标。':'All cleaned up. Check the cleanup goal.',
+  '谢谢款待！去看看今天的清理目标吧。':'Thanks for the meal! Let’s check today’s cleanup goal.',
+  '怎么关掉了？你为什么不删除它呢？':'Why did you close it? Why didn’t you delete it?',
+  '又留着？这些东西有什么好留的？我们不是说好要清理干净吗？':'Keeping these again? What’s worth saving? Didn’t we agree to clean everything up?',
+  '你想把它们留给谁看？我已经提醒过你了。现在，回去删掉。':'Who are you keeping these for? I warned you. Go back and delete them.',
+  '你以为关掉窗口，我就不知道你留下了什么？别再试探我。把文件交出来。':'You think closing the window hides what you kept? Stop testing me. Hand over the file.',
+  '看起来很美味！把它拖给我吧。':'That looks delicious! Drag it over to me.',
+  '快让我尝尝吧！啊——':'Let me try it! Ahh—',
+  '谢谢款待！又整理干净一点啦。':'Thanks for the treat! The desktop is a little cleaner.',
+  '真美味。就这样，别停。':'Delicious. That’s it. Don’t stop.',
+  '吃掉了。再也找不回来了。':'Gone. You’ll never get it back.',
+  '很好。你的秘密又少了一份。':'Good. One less secret to keep.',
+  '啊呜！真好吃，谢谢你！':'Chomp! That was delicious. Thank you!',
+  '嚼嚼……这一份很合胃口！':'Munch, munch… this one hit the spot!',
+  '吃掉啦！肚子暖暖的。':'All eaten! My tummy feels warm.',
+  '双击打开':'Double-click to open',
+  '点击音频播放器播放录音。':'Click the audio player to play the recording.',
+  '录音：信号噪声':'Recording: signal noise',
+  '图片预览':'Image preview',
+  '关闭预览':'Close preview',
+  '上一张图片':'Previous image',
+  '下一张图片':'Next image',
+  '← 上一张':'← Previous',
+  '下一张 →':'Next →',
+  '图片加载失败，请关闭后重试。':'Image failed to load. Close and try again.',
+  '查看全部图片后，才能删除整个文件夹。可在图片中使用左右箭头翻页。':'View every image before deleting the folder. Use the left and right arrow keys to browse.',
+  '请先看完文件夹中的全部图片，还有 1 张未查看。':'Please view every image in the folder first. 1 image remains unread.',
+  '准备删除整个文件夹':'Prepare to delete the entire folder',
+  '购物清单':'shopping list',
+  '工作评价':'work review',
+  '旧金山酒店订单':'San Francisco hotel booking',
+  '芝加哥至波士顿机票':'Chicago–Boston flight ticket',
+  '纽约至旧金山机票':'New York–San Francisco flight ticket',
+  '波士顿出租车发票':'Boston taxi receipt',
+  '旧金山出租车发票':'San Francisco taxi receipt',
+  '房租逾期通知':'overdue rent notice',
+  '银行卡':'bank card',
+  '辞退通知书':'notice of termination',
+  '公司规章制度（签署版）':'signed company rules',
+  '身份与账户登记表':'identity and account register',
+  '客户请求':'client request',
+  '转账记录':'transfer record',
+  '新闻报道 / 数据泄露与信用卡盗刷调查':'News report / Data leak and card fraud inquiry',
+  '缓存地图 / NY-084':'cached map / NY-084',
+  '中文释文':'Document transcript',
+  '关闭中文释文':'Close document transcript',
+  '▤ 中文释文':'▤ Document transcript',
+  '打开':'Open',
+  '双击打开':'Double-click to open',
+  '释放':'Released',
+  '单位':'units',
+  '目标已达成 · 可以完成当天':'Target reached · You can finish the day',
+  '目标已达成！请先查看剩余 1 个文件。':'Target reached! Please view the remaining 1 file.',
+  '目标已达成，文件已全部查看。可以点击“完成当天”。':'Target reached and all files viewed. You can select “Finish day.”',
+  '目标已达成，可以点击“完成当天”，也可以继续整理。':'Target reached. You can finish the day or keep sorting.',
+  '今天的清理已完成':'Today’s cleanup is complete',
+  '最后一份记录':'The final record',
+  '保留记录':'Keep record',
+  '删除记录':'Delete record',
+  '进入下一天 →':'Next day →',
+  '重新开始':'Start again',
+  '继续 →':'Continue →',
+  '还有桌面文件没有删除。':'Some desktop files have not been deleted yet.',
+  '文件预览':'File preview',
+  '虚构文件':'Fictional file',
+  '记忆碎片':'Memory fragments',
+  '清理完成':'Cleanup complete',
+  '释放空间':'Space freed',
+  '保留文件':'Keep file',
+  '已保留':'Kept',
+  '准备删除':'Prepare deletion',
+  '待投喂文件列表':'Files waiting to be fed',
+  '打开文件':'Open file',
+  '关闭文件夹':'Close folder',
+  '最小化文件夹':'Minimize folder'
+};
+Object.entries(additionalEnglishPairs).forEach(([a,b])=>registerTranslation(a,b));
+
 function translateGameText(text){
  if(gameLanguage==='zh')return text;
  if(englishText.has(text))return englishText.get(text);
  let result=text
+ .replace(/^(\s*)释放(\s*)$/,'$1Released$2')
+ .replace(/^(\s*)单位(\s*)$/,'$1units$2')
+
+ .replace(/请先看完文件夹中的全部图片，还有 (\d+) 张未查看。/,'Please view every image in the folder first. $1 images remain unread.')
  .replace(/还需 (\d+) 单位 · 未查看 (\d+) 个/,'Need $1 units · $2 unread')
  .replace(/目标已达成 · 还需查看 (\d+) 个文件/,'Target met · $1 files unread')
  .replace(/目标已达成 · 文件已全部查看/,'Target met · All files viewed')
@@ -18,26 +152,50 @@ function translateGameText(text){
  .replace(/目标已达成！请先查看剩余 (\d+) 个文件。/,'Target met! View the remaining $1 files first.')
  .replace(/目标已达成，文件已全部查看。可以点击“完成当天”。/,'Target met and every file viewed. Choose Finish day.')
  .replace(/这张是(.+)。/,'This is $1.')
- .replace(/这是 (.+)。(.+)。/,'This is $1. $2.');
- for(const [a,b] of englishText)result=result.split(a).join(b);
+ .replace(/这是 (.+)。(.+)。/,'This is $1. $2.')
+ .replace(/还需 (\d+) MB/,'$1 MB remaining')
+ .replace(/还有 (\d+) 张图片未查看/,'$1 images left to view')
+ .replace(/还有 (\d+) 个未查看/,'$1 unread')
+ .replace(/接下来打开 (.+) 看看吧，我在这里陪你。/,'Next, open $1. I’ll be right here with you.')
+ .replace(/接下来去 (.+) 打开 (.+) 吧。/,'Next, open $2 in $1.')
+ .replace(/待投喂文件：(.+)，拖拽到 Milo 进行投喂/,'File waiting to be fed: $1. Drag it to Milo.')
+ .replace(/Milo：异常阶段 (\d+)/,'Milo: Corrupted phase $1')
+ .replace(/打开 (.+) 文件夹/,'Open $1 folder')
+ .replace(/打开 (.+) 文件/,'Open $1 files')
+ .replace(/^双击打开 (.+)$/,'Double-click to open $1')
+ .replace(/^打开 (.+)$/,'Open $1')
+ .replace(/(.+) 文件$/,'$1 files')
+ .replace(/桌宠 Milo/,'Milo desktop pet')
+ .replace(/还剩 (\d+) MB/,'$1 MB remaining')
+ .replace(/目标已达成 · 还需查看 (\d+) 个文件/,'Target reached · $1 files left to view'); 
+ result=result.replace(/(\d+)\s*单位/g,'$1 units');
+ for(const [a,b] of [...englishText].sort((a,b)=>b[0].length-a[0].length)){
+  if(a.length<3)continue;
+  result=result.split(a).join(b);
+ }
  return result.replace(/今天还有文件在：(.+)。双击桌面应用寻找，打开后再决定是否清理。/,'Files remain in: $1. Open those apps and inspect every file.')
  .replace(/请先查看今天的全部文件，还剩 (\d+) 个未查看。/,'View every file first. $1 still unread.')
  .replace(/目标已达成 · 还需查看 (\d+) 个文件/,'Target met · $1 files unread').replace(/目标已达成 · 文件已全部查看/,'Target met · All files viewed')
  .replace(/还需 (\d+) units · 未查看 (\d+) 个/,'Need $1 units · $2 unread')
  .replace(/接下来去 (.+) 看看吧，那里还有没整理的文件。/,"Let's try $1 next. There are more files there.")
  .replace(/接下来看看 (.+) 吧，我陪你。/,"Let's look at $1 next. I'll be with you.")
- .replace(/已保留 (.+)，可以随时重新查看。/,'Kept $1. You can view it again.')
+ .replace(/已保留\s*(.+?)[，,]\s*可以随时重新查看。/,'Kept $1. You can view it again.')
+  .replace(/可以随时重新查看。/g,'You can view it again.')
  .replace(/已释放 (\d+) units。你可以继续下一天。/,'Released $1 units. You can continue to the next day.')
  .replace(/DAY (\d+) \/ 今日剧情/,'DAY $1 / DAILY STORY');
 }
-const originalNodes=new WeakMap();let localizationObserver;
+const originalNodes=new WeakMap();
+const originalAttributes=new WeakMap();
+let localizationObserver;
+const localizedAttributeNames=['aria-label','title','alt','placeholder'];
 function localizeInterface(){
  localizationObserver?.disconnect();
  const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
  while(walker.nextNode()){
   const node=walker.currentNode;
   if(node.parentElement.closest('script,style,.entrance,.welcome-dialog'))continue;
-  const old=originalNodes.get(node);const source=old&&node.nodeValue===old.output?old.source:node.nodeValue;
+  const old=originalNodes.get(node);
+  const source=old&&node.nodeValue===old.output?old.source:node.nodeValue;
   let output=translateGameText(source);
   if(gameLanguage==='zh'){
    output=source;
@@ -47,9 +205,34 @@ function localizeInterface(){
    }
    output=output.replace(/(\d+) ITEMS/g,'$1 项');
   }
-  originalNodes.set(node,{source,output});if(node.nodeValue!==output)node.nodeValue=output;
+  originalNodes.set(node,{source,output});
+  if(node.nodeValue!==output)node.nodeValue=output;
  }
- localizationObserver?.observe(document.body,{subtree:true,childList:true,characterData:true});
+ document.querySelectorAll('*').forEach(element=>{
+  if(element.closest('script,style'))return;
+  let states=originalAttributes.get(element);
+  if(!states){states=new Map();originalAttributes.set(element,states);}
+  localizedAttributeNames.forEach(name=>{
+   if(!element.hasAttribute(name))return;
+   const current=element.getAttribute(name);
+   const old=states.get(name);
+   const source=old&&current===old.output?old.source:current;
+   let output=translateGameText(source);
+   if(gameLanguage==='zh'){
+    output=source;
+    for(const [en,zh] of Object.entries(chineseUI).sort((a,b)=>b[0].length-a[0].length)){
+     const escaped=en.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+     output=output.replace(new RegExp('(?<![A-Za-z])'+escaped+'(?![A-Za-z])','g'),zh);
+    }
+   }
+   states.set(name,{source,output});
+   if(current!==output)element.setAttribute(name,output);
+  });
+ });
+ localizationObserver?.observe(document.body,{
+  subtree:true,childList:true,characterData:true,attributes:true,
+  attributeFilter:localizedAttributeNames
+ });
 }
 const chineseUI={'File':'文件','Edit':'编辑','View':'查看','Help':'帮助','Address':'位置','NAME':'名称','TYPE':'类型','SIZE':'大小','STATUS':'状态','YOUR COMPANION':'你的伙伴','● ONLINE':'● 在线','READY TO HELP':'随时为你服务','MILO SAYS':'MILO 说','PERSONAL COMPUTER':'个人电脑','FILE':'文件','FILE PREVIEW /':'文件预览 /','File Viewer':'文件查看器','A FRESH START':'重新开始','OLD RECORDS':'旧日记录','SOMETHING IS FAMILIAR':'似曾相识','CLIENT REQUESTS':'客户请求','PAYMENT HISTORY':'转账记录','NO MORE JUNK':'不留痕迹','COMPLETE CLEANUP':'彻底清理'};
 const englishChats={
@@ -147,6 +330,7 @@ function setGameLanguage(language){
   erasureScenes[0][1]='清理完成';erasureScenes[0][2]='Milo：“清理完成。一切恢复正常。你可以重新开始了。”\n姓名、照片和记录逐渐消失。';erasureScenes[1][1]='重新开始';erasureScenes[1][2]='桌面回到最初的模样。Milo 出现在角落。\nMilo：“你是谁？”\nEris 无法回答。\n未找到用户档案。';
  }
  localizationObserver=new MutationObserver(localizeInterface);localizeInterface();
+ document.dispatchEvent(new CustomEvent('game-language-change',{detail:{language}}));
 }
 
 Object.assign(chineseUI,{"YOUR SPACE":"你的空间","YOUR DOCUMENTS / 01":"你的文件 / 01","LIST VIEW":"列表视图","SELECT A FILE TO BEGIN":"选择一个文件开始","DESKTOP PET / 001":"桌面伙伴 / 001","FIRST PLAYABLE DEMO":"可玩演示版","STORY /":"剧情 /","CLEANUP GOAL":"清理目标","FILE PREVIEW":"文件预览","FICTIONAL FILE":"虚构文件","UNITS":"单位","COMPLETE":"完成","SPACE FREED":"释放空间","FILES KEPT":"保留文件","MEMORY FRAGMENTS":"记忆碎片","MEMORY RESTORED":"记忆恢复","CLEANUP COMPLETE":"清理完成"});
