@@ -12,6 +12,7 @@
     <div class="desktop-label"><span>PERSONAL COMPUTER</span><b>DAY 01 <i>•</i> 09:14 AM</b></div>
 
     
+
 <div class="desktop-icons">
 
   <!-- Existing functional icons -->
@@ -19,6 +20,7 @@
     <span class="folder-icon">📁</span>
     <span>My Files</span>
     <small>双击打开</small>
+    <b class="desktop-badge" data-app-count="My Files" hidden></b>
   </button>
 
   <button class="desktop-icon" id="open-goal">
@@ -31,31 +33,37 @@
   <div class="desktop-icon decorative-icon">
     <span>🌐</span>
     <span>Internet Explorer</span>
+    <b class="desktop-badge" data-app-count="Internet Explorer" hidden></b>
   </div>
 
   <div class="desktop-icon decorative-icon">
     <span>🎨</span>
     <span>Paint</span>
+    <b class="desktop-badge" data-app-count="Paint" hidden></b>
   </div>
 
   <div class="desktop-icon decorative-icon">
     <span>🎵</span>
     <span>Media Player</span>
+    <b class="desktop-badge" data-app-count="Media Player" hidden></b>
   </div>
 
   <div class="desktop-icon decorative-icon">
     <span>🧮</span>
     <span>Calculator</span>
+    <b class="desktop-badge" data-app-count="Calculator" hidden></b>
   </div>
 
   <div class="desktop-icon decorative-icon">
     <span>📝</span>
     <span>Notepad</span>
+    <b class="desktop-badge" data-app-count="Notepad" hidden></b>
   </div>
 
   <div class="desktop-icon decorative-icon">
     <span>🎮</span>
     <span>Games</span>
+    <b class="desktop-badge" data-app-count="Games" hidden></b>
   </div>
 
 </div>
@@ -87,7 +95,9 @@
 
     <section class="goal-card" id="goal-card" aria-label="清理进度"><div><span>DAY 01 / CLEANUP GOAL</span><b id="goal-percentage">0%</b></div><div class="progress-track"><div id="progress-bar"></div></div><div class="goal-bottom"><span>释放 <strong id="released">0</strong> / 30 MB</span><span id="remaining">还需 30 MB</span></div></section>
 
-    <div class="taskbar"><button class="start-button" id="start-button"><b>✳</b> START</button><div class="task-divider"></div><button class="task-active" id="task-files">▰ &nbsp; My Files</button><div class="task-spacer"></div><span class="task-hint">CLEAN.exe — FIRST PLAYABLE DEMO</span><span class="clock">● &nbsp; 09:14</span></div>
+    <div class="taskbar"><button class="start-button" id="start-button"><b>✳</b> START</button><div class="task-divider"></div>
+    <div class="task-apps" id="task-apps"></div>
+<div class="task-spacer"></div><span class="task-hint">CLEAN.exe — FIRST PLAYABLE DEMO</span><span class="clock">● &nbsp; 09:14</span></div>
 
     <div class="dialog-backdrop" id="dialog-backdrop" hidden><section class="window dialog-window" role="dialog" aria-modal="true" aria-labelledby="dialog-title"><div class="window-title"><span><span class="tiny-icon">▤</span> File Viewer</span><button class="window-control" id="dialog-close" aria-label="关闭文件">×</button></div><div class="dialog-content"><div class="dialog-eyebrow">FILE PREVIEW / <span id="dialog-type"></span></div><h2 id="dialog-title"></h2><div class="file-meta" id="dialog-meta"></div><div class="file-preview" id="dialog-text"></div><p class="dialog-question">这个文件要怎么处理？</p><div class="dialog-actions"><button class="button secondary" id="keep-file">保留文件</button><button class="button primary" id="prepare-file">准备删除 <span>↗</span></button></div><p class="dialog-footnote">选择“准备删除”后，拖动文件给 Milo；也可以用按钮喂给它。</p></div></section></div>
 
