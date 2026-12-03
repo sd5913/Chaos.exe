@@ -17,7 +17,10 @@ entrance.querySelectorAll('[data-language]').forEach(button => button.onclick = 
   entrance.hidden=true; document.body.classList.remove('booting');
   welcome.hidden=false; let step=0;
   const draw=()=>{welcome.querySelector('.welcome-copy').textContent=welcomeLines[gameLanguage][step];welcome.querySelector('.welcome-progress').textContent=`${step+1} / ${welcomeLines[gameLanguage].length}`;$('#welcome-next').textContent=gameLanguage==='zh'?(step===5?'准备好了 →':'我在听 ↓'):(step===5?"I'm ready →":'I’m listening ↓');$('#welcome-next').focus();};
-  $('#welcome-next').onclick=()=>{if(step<5){step++;draw();}else{welcome.hidden=true;$('#desktop').inert=false;tutorialPhase='folder';showCompanion([gameLanguage==='zh'?'我们从 My Files 开始。双击这个文件夹，我在这里等你。':"Let's start with My Files. Double-click this folder. I'll wait right here."],$('#open-folder'));guideTarget=$('#open-folder');guideTarget.classList.add('milo-suggested');positionCompanion();}};
+  $('#welcome-next').onclick=()=>{if(step<5){step++;draw();}else{welcome.hidden=true;
+$('#desktop').inert=false;
+render();
+tutorialPhase='folder';showCompanion([gameLanguage==='zh'?'我们从 My Files 开始。双击这个文件夹，我在这里等你。':"Let's start with My Files. Double-click this folder. I'll wait right here."],$('#open-folder'));guideTarget=$('#open-folder');guideTarget.classList.add('milo-suggested');positionCompanion();}};
   draw();
 });
 window.onTutorialFolder = app => {
