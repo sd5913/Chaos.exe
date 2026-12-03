@@ -17,6 +17,10 @@ function translateGameText(text){
  .replace(/已释放 (\d+) 单位。你可以继续下一天。/,'Released $1 units. You can continue to the next day.')
  .replace(/目标已达成！请先查看剩余 (\d+) 个文件。/,'Target met! View the remaining $1 files first.')
  .replace(/目标已达成，文件已全部查看。可以点击“完成当天”。/,'Target met and every file viewed. Choose Finish day.')
+ .replace(/请先看完文件夹中的全部图片，还有 (\d+) 张未查看。/,'View all images in the archive first. $1 remaining.')
+ .replace(/还有 (\d+) 张图片未查看/,'$1 images left to view')
+ .replace(/接下来打开 (.+) 看看吧，我在这里陪你。/,"Next, open $1. I'll stay with you.")
+ .replace(/接下来去 (.+) 打开 (.+) 吧。/,'Next, open $2 in $1.')
  .replace(/这张是(.+)。/,'This is $1.')
  .replace(/这是 (.+)。(.+)。/,'This is $1. $2.');
  for(const [a,b] of englishText)result=result.split(a).join(b);
@@ -146,6 +150,9 @@ function setGameLanguage(language){
   truthScenes.forEach((scene,i)=>{scene[1]=zhScenes[i][0];scene[2]=zhScenes[i][1];});
   erasureScenes[0][1]='清理完成';erasureScenes[0][2]='Milo：“清理完成。一切恢复正常。你可以重新开始了。”\n姓名、照片和记录逐渐消失。';erasureScenes[1][1]='重新开始';erasureScenes[1][2]='桌面回到最初的模样。Milo 出现在角落。\nMilo：“你是谁？”\nEris 无法回答。\n未找到用户档案。';
  }
+ const ariaNames={'open-folder':['打开 My Files 文件夹','Open My Files folder'],'pet-target':['Milo 桌宠，文件拖放区域','Milo desktop pet, file drop area'],'goal-card':['清理进度','Cleanup progress'],'close-folder':['关闭文件夹','Close folder'],'minimize-folder':['最小化文件夹','Minimize folder'],'dialog-close':['关闭文件','Close file']};
+ for(const [id,names] of Object.entries(ariaNames)){const el=document.getElementById(id);if(el)el.setAttribute('aria-label',names[language==='zh'?0:1]);}
+ document.querySelectorAll('.decorative-icon').forEach(el=>{const spans=el.querySelectorAll('span');if(spans[1])el.setAttribute('aria-label',(language==='en'?'Open ':'打开 ')+spans[1].textContent.trim());});
  localizationObserver=new MutationObserver(localizeInterface);localizeInterface();
 }
 
@@ -154,3 +161,17 @@ Object.assign(chineseUI,{"YOUR SPACE":"你的空间","YOUR DOCUMENTS / 01":"你�
 registerTranslation('这份记录与你过去的活动和记忆有关。你想怎么处理它？','This record connects to your past and your memories. What will you do with it?');
 registerTranslation('剧情提示','Story');
 registerTranslation('图片加载失败，请关闭后重试。','Image failed to load. Close and try again.');
+
+// Text introduced by the gallery, feeding flow, and later story revisions.
+Object.entries({
+'上一张':'Previous','下一张':'Next','查看全部图片后，才能删除整个文件夹。可在图片中使用左右箭头翻页。':'View all images before deleting the archive. Use the left and right arrow keys to browse.',
+'目标已达成 · 可以完成当天':'Target met · You can finish the day','目标已达成，可以点击“完成当天”，也可以继续整理。':'Target met. Choose Finish day or continue exploring.',
+'文件已准备好。从当前文件夹拖到右侧 Milo 身上喂食。':'File ready. Drag it from the folder onto Milo to feed it.',
+'看起来很美味。快喂给我。':'That looks delicious. Feed it to me.','快让我尝尝吧。别让我等太久。':"Let me taste it. Don't keep me waiting.",'这一份……我已经等很久了。':"I've waited a long time for this one.",'把它拖过来，我会吃得干干净净。':"Drag it here. I'll finish every last bit.",
+'看起来很美味！把它拖给我吧。':'That looks delicious! Drag it over to me.','快让我尝尝吧！啊——':'Let me taste it! Ahh—','这一份闻起来不错，我已经准备好啦！':"This one smells good. I'm ready!",'肚子咕咕叫了，把文件喂给我吧！':"My tummy is rumbling. Feed me the file!",
+'吃干净了。去看看清理目标。':"It's all gone. Check the cleanup goal.",'谢谢款待！去看看今天的清理目标吧。':"Thanks for the meal! Check today's cleanup goal.",
+'真美味。就这样，别停。':"Delicious. That's it. Don't stop.",'吃掉了。再也找不回来了。':"It's eaten. You can never get it back.",'很好。你的秘密又少了一份。':'Good. One less secret.','啊呜！真好吃，谢谢你！':'Nom! Delicious, thank you!','嚼嚼……这一份很合胃口！':'Munch, munch... this one is delicious!','吃掉啦！肚子暖暖的。':"All eaten! My tummy feels warm.",'谢谢款待！又整理干净一点啦。':"Thanks for the meal! It's a little tidier now.",
+'录音：信号噪声':'Recording: signal noise','点击音频播放器播放录音。':'Use the audio player to play the recording.',
+'缓存地图 / NY-084':'Cached map / NY-084','听下一句 ↓':'Next line ↓','这张是':'This is ',
+'准备删除整个文件夹':'Prepare to delete archive','文件夹':'archive'
+}).forEach(([zh,en])=>registerTranslation(zh,en));
