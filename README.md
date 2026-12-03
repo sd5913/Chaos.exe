@@ -1,9 +1,9 @@
 # CLEANME.exe
 A retro desktop cleanup game with a psychological horror narrative.
 
-demo：https://sd5913.github.io/Chaos.exe/
+**demo:** https://sd5913.github.io/Chaos.exe/
 
-projects：https://github.com/orgs/sd5913/projects/9
+**Project Board:** https://github.com/orgs/sd5913/projects/9
 
 ## About the Game
 **CLEANME.exe** is a desktop simulation and psychological horror game in which players take the role of a user who has lost their memories.
