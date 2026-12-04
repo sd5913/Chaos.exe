@@ -71,7 +71,7 @@ document.body.classList.toggle('horror-mode', day >= 5);
 function unlockAudio() {
   if (audioUnlocked) return;
   audioUnlocked = true;
-  playBGMForDay(1);
+  playBGMForDay(day + 1);
 }
 
 document.addEventListener('pointerdown', unlockAudio, { once: true });
