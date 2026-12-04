@@ -19,6 +19,20 @@
     const img = new Image(); img.src = 'assets/milo/' + definition.file;
     sheets[name] = {img, ...definition};
   }
+  // Remap only the mouth area of the approved sprite. The eyes, outline
+  // and feet keep the same pixel positions throughout the swallow.
+  function closeMouth(img, x, y, scale, progress) {
+    const left = 354, top = 708, width = 564, height = 334;
+    const gap = Math.round(height * (1 - progress) + 9 * progress);
+    const above = Math.round((height - gap) * .45);
+    context.save();
+    context.translate(x, y);
+    context.scale(scale, scale);
+    context.drawImage(img, left, top - 2, width, 2, left, top, width, above);
+    context.drawImage(img, left, top, width, height, left, top + above, width, gap);
+    context.drawImage(img, left, top + height, width, 2, left, top + above + gap, width, height - above - gap);
+    context.restore();
+  }
   let previous = '', frame = 0, lastTime = 0;
   function animate(time) {
     requestAnimationFrame(animate);
@@ -30,7 +44,7 @@
       : day >= 5 ? 'hollow' : day === 4 ? 'fixed' : day === 3 ? 'glitch'
       : milo.classList.contains('sleepy') ? 'sleepy'
       : milo.classList.contains('happy') || milo.classList.contains('wave') ? 'happy' : 'idle';
-    const mode = state + ':' + waiting + ':' + eating;
+    const mode = state + ':' + waiting + ':' + eating + ':' + feedingSequence;
     if(mode !== previous) { previous = mode; frame = 0; } else frame++;
     const sheet = sheets[state], img = sheet.img;
     if(!img.complete || !img.naturalWidth) return;
@@ -56,6 +70,10 @@
     context.clearRect(0,0,320,320);
     const scale = Math.min(296/sw,296/sh), width = sw*scale, height = sh*scale;
     context.drawImage(img,sx,sy,sw,sh,(320-width)/2,320-height-8,width,height);
+    if (state === 'wideOpen' && eating) {
+      const progress = reduced ? 1 : Math.min(frame / 4, 1);
+      if (progress > 0) closeMouth(img, (320-width)/2, 320-height-8, scale, progress);
+    }
     milo.dataset.sprite = state;
     milo.dataset.spriteFrame = String(index);
   }
