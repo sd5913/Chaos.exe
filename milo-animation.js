@@ -60,7 +60,8 @@
     context.clearRect(0,0,320,320);
     const size = state === 'wideOpen' ? 266 : 296;
     const scale = Math.min(size/sw,size/sh), width = sw*scale, height = sh*scale;
-    context.drawImage(img,sx,sy,sw,sh,(320-width)/2,320-height-8,width,height);
+    const top = state === "wideOpen" ? (320-height)/2 : 320-height-8;
+    context.drawImage(img,sx,sy,sw,sh,(320-width)/2,top,width,height);
     milo.dataset.sprite = state;
     milo.dataset.spriteFrame = String(index);
   }
