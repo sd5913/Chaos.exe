@@ -596,6 +596,12 @@ function updateDesktopBadges(current) {
 function hasReviewed(file) {
   return viewed.has(key(file));
 }
+let cancelFeedDrag = null;
+window.addEventListener('blur', () => cancelFeedDrag?.());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cancelFeedDrag?.();
+});
+
 function updateFeedQueue() {
   if (!feedQueue) return;
 
@@ -603,6 +609,7 @@ function updateFeedQueue() {
     file => states[key(file)] === 'ready'
   );
 
+  cancelFeedDrag?.();
   feedQueue.replaceChildren();
   feedQueue.hidden = readyFiles.length === 0;
 
@@ -623,6 +630,8 @@ function updateFeedQueue() {
     let pointerDrag = null;
     item.addEventListener('pointerdown', event => {
       if (event.button !== 0 || states[key(file)] !== 'ready') return;
+      if (!event.isPrimary || cancelFeedDrag) return;
+      cancelFeedDrag = clearDrag;
       pointerDrag = {
         id: event.pointerId,
         startX: event.clientX,
@@ -661,6 +670,16 @@ function updateFeedQueue() {
       target.classList.toggle('drag-over', overTarget);
     });
 
+    function clearDrag() {
+      const id = pointerDrag.id;
+      pointerDrag.ghost?.remove();
+      item.classList.remove('is-dragging');
+      target.classList.remove('drag-over');
+      pointerDrag = null;
+      cancelFeedDrag = null;
+      if (item.hasPointerCapture(id)) item.releasePointerCapture(id);
+    }
+
     const finishPointerDrag = event => {
       if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
       const wasDragging = pointerDrag.active;
@@ -669,10 +688,7 @@ function updateFeedQueue() {
         event.clientX >= rect.left && event.clientX <= rect.right &&
         event.clientY >= rect.top && event.clientY <= rect.bottom;
 
-      pointerDrag.ghost?.remove();
-      item.classList.remove('is-dragging');
-      target.classList.remove('drag-over');
-      pointerDrag = null;
+      clearDrag();
 
       if (droppedOnMilo && states[key(file)] === 'ready') {
         feed(file);
@@ -681,10 +697,7 @@ function updateFeedQueue() {
     item.addEventListener('pointerup', finishPointerDrag);
     const cancelPointerDrag = event => {
       if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
-      pointerDrag.ghost?.remove();
-      item.classList.remove('is-dragging');
-      target.classList.remove('drag-over');
-      pointerDrag = null;
+      clearDrag();
     };
     item.addEventListener('pointercancel', cancelPointerDrag);
     item.addEventListener('lostpointercapture', cancelPointerDrag);
