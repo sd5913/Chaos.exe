@@ -58,7 +58,7 @@
       else { sy = state === 'eat' ? 215 : state === 'hollow' ? 135 : 155; sh = state === 'eat' ? 330 : 405; }
     }
     context.clearRect(0,0,320,320);
-    const size = state === 'wideOpen' ? 266 : 296;
+    const size = state === 'wideOpen' ? 228 : 296;
     const scale = Math.min(size/sw,size/sh), width = sw*scale, height = sh*scale;
     const top = state === "wideOpen" ? (320-height)/2 : 320-height-8;
     context.drawImage(img,sx,sy,sw,sh,(320-width)/2,top,width,height);
