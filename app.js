@@ -640,12 +640,18 @@ function updateFeedQueue() {
         ghost: null
       };
       // Keep receiving pointermove/pointerup even after the pointer leaves the card.
+      window.addEventListener('pointerup', finishPointerDrag, true);
+      window.addEventListener('pointercancel', cancelPointerDrag, true);
       item.setPointerCapture(event.pointerId);
       event.preventDefault();
     });
 
     item.addEventListener('pointermove', event => {
       if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
+      if (event.pointerType === 'mouse' && !(event.buttons & 1)) {
+        clearDrag();
+        return;
+      }
       const dx = event.clientX - pointerDrag.startX;
       const dy = event.clientY - pointerDrag.startY;
 
@@ -671,6 +677,8 @@ function updateFeedQueue() {
     });
 
     function clearDrag() {
+      window.removeEventListener('pointerup', finishPointerDrag, true);
+      window.removeEventListener('pointercancel', cancelPointerDrag, true);
       const id = pointerDrag.id;
       pointerDrag.ghost?.remove();
       item.classList.remove('is-dragging');
@@ -694,12 +702,10 @@ function updateFeedQueue() {
         feed(file);
       }
     };
-    item.addEventListener('pointerup', finishPointerDrag);
     const cancelPointerDrag = event => {
       if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
       clearDrag();
     };
-    item.addEventListener('pointercancel', cancelPointerDrag);
     item.addEventListener('lostpointercapture', cancelPointerDrag);
 
     feedQueue.append(item);

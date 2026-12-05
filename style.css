@@ -2129,8 +2129,8 @@ body[data-day="4"] #milo[data-sprite="eat"] canvas { filter: url(#sprite-paper-c
 
 .desktop-feed-queue {
   position: fixed;
-  left: 38%;
-  top: 62%;
+  left: 12px;
+  bottom: 52px;
   z-index: 10 !important;
 
   display: flex;
