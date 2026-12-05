@@ -1,7 +1,7 @@
 # CLEANME.exe
 A retro desktop cleanup game with a psychological horror narrative.
 
-**demo:** https://sd5913.github.io/Chaos.exe/
+[Play from Day 1](https://sd5913.github.io/Chaos.exe/) · Choose **Start game**, then English or 中文.
 
 **Project Board:** https://github.com/orgs/sd5913/projects/9
 
@@ -14,7 +14,7 @@ A retro desktop cleanup game with a psychological horror narrative.
 The game is built around a simple interaction loop:
 - Explore the desktop and open folders.
 - Inspect files and discover their contents.
-- Decide whether to keep or delete each file.
+- Keep the file or prepare it for deletion. Prepared files appear in the lower-left corner of the desktop. Drag one onto Milo to feed it and free up space. Releasing it outside Milo leaves it in the queue.
 - Manage the computer's storage capacity.
 - Complete the daily cleanup target and progress to the next day.
 
@@ -43,6 +43,8 @@ The endings are determined by the player's final decision. Memory fragments prov
 
 ## Visual Direction
 The game uses a retro computer desktop interface inspired by older operating systems.
+
+From Day 4, Milo sways with its mouth open while it waits for a file. When you feed it, the mouth closes over six frames. From Day 5, the ordinary background music gives way to a horror theme whose pitch wavers and periodically drops like a snagging tape.
 
 The visual design focuses on:
 - Desktop windows and file management interfaces
