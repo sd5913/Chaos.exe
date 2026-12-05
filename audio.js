@@ -5,6 +5,22 @@ const horrorBGM = new Audio('assets/audio/horror.mp3');
 normalBGM.loop = true;
 horrorBGM.loop = true;
 
+// Let changes in tape speed bend the notes themselves.
+horrorBGM.preservesPitch = false;
+let tapeTimer;
+function updateTapeSpeed() {
+  const t = horrorBGM.currentTime;
+  const flutter = 0.026 * Math.sin(t * 2.6) + 0.012 * Math.sin(t * 31);
+  const snag = Math.exp(-Math.pow(((t + 2) % 9.7 - 3) / 0.28, 2));
+  horrorBGM.playbackRate = 0.94 + flutter - 0.31 * snag;
+}
+horrorBGM.addEventListener('playing', () => {
+  clearInterval(tapeTimer);
+  updateTapeSpeed();
+  tapeTimer = setInterval(updateTapeSpeed, 40);
+});
+horrorBGM.addEventListener('pause', () => clearInterval(tapeTimer));
+
 normalBGM.volume = 0;
 horrorBGM.volume = 0;
 
@@ -71,7 +87,7 @@ document.body.classList.toggle('horror-mode', day >= 5);
 function unlockAudio() {
   if (audioUnlocked) return;
   audioUnlocked = true;
-  playBGMForDay(1);
+  playBGMForDay(day + 1);
 }
 
 document.addEventListener('pointerdown', unlockAudio, { once: true });

@@ -596,6 +596,12 @@ function updateDesktopBadges(current) {
 function hasReviewed(file) {
   return viewed.has(key(file));
 }
+let cancelFeedDrag = null;
+window.addEventListener('blur', () => cancelFeedDrag?.());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) cancelFeedDrag?.();
+});
+
 function updateFeedQueue() {
   if (!feedQueue) return;
 
@@ -603,6 +609,7 @@ function updateFeedQueue() {
     file => states[key(file)] === 'ready'
   );
 
+  cancelFeedDrag?.();
   feedQueue.replaceChildren();
   feedQueue.hidden = readyFiles.length === 0;
 
@@ -623,6 +630,8 @@ function updateFeedQueue() {
     let pointerDrag = null;
     item.addEventListener('pointerdown', event => {
       if (event.button !== 0 || states[key(file)] !== 'ready') return;
+      if (!event.isPrimary || cancelFeedDrag) return;
+      cancelFeedDrag = clearDrag;
       pointerDrag = {
         id: event.pointerId,
         startX: event.clientX,
@@ -661,6 +670,16 @@ function updateFeedQueue() {
       target.classList.toggle('drag-over', overTarget);
     });
 
+    function clearDrag() {
+      const id = pointerDrag.id;
+      pointerDrag.ghost?.remove();
+      item.classList.remove('is-dragging');
+      target.classList.remove('drag-over');
+      pointerDrag = null;
+      cancelFeedDrag = null;
+      if (item.hasPointerCapture(id)) item.releasePointerCapture(id);
+    }
+
     const finishPointerDrag = event => {
       if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
       const wasDragging = pointerDrag.active;
@@ -669,10 +688,7 @@ function updateFeedQueue() {
         event.clientX >= rect.left && event.clientX <= rect.right &&
         event.clientY >= rect.top && event.clientY <= rect.bottom;
 
-      pointerDrag.ghost?.remove();
-      item.classList.remove('is-dragging');
-      target.classList.remove('drag-over');
-      pointerDrag = null;
+      clearDrag();
 
       if (droppedOnMilo && states[key(file)] === 'ready') {
         feed(file);
@@ -681,10 +697,7 @@ function updateFeedQueue() {
     item.addEventListener('pointerup', finishPointerDrag);
     const cancelPointerDrag = event => {
       if (!pointerDrag || event.pointerId !== pointerDrag.id) return;
-      pointerDrag.ghost?.remove();
-      item.classList.remove('is-dragging');
-      target.classList.remove('drag-over');
-      pointerDrag = null;
+      clearDrag();
     };
     item.addEventListener('pointercancel', cancelPointerDrag);
     item.addEventListener('lostpointercapture', cancelPointerDrag);
@@ -800,7 +813,7 @@ const duplicateImages = {
 };
 const travelImages = {
   'hotel_order_san_francisco.png': {src:'assets/day1/day1_hotel_itinerary.png', label:'旧金山酒店订单'},
-  'flight_ticket_new_york_san_francisco.png': {src:'assets/day1/day1-机票2.png', label:'纽约至旧金山机票'},
+  'flight_ticket_new_york_san_francisco.png': {src:'assets/day1/flight_ticket.png', label:'纽约至旧金山机票'},
 };
 const dayTwoImages = {
   'rent_overdue.png': {src:'assets/day2/rent_overdue.png', label:'房租逾期通知'},
@@ -1004,9 +1017,11 @@ async function openImage(image, file = null, archive = null) {
   galleryNav.querySelector('span').textContent = (galleryIndex + 1) + ' / ' + gallery.length;
   // Decode before opening so the window has its full image size on the first frame.
   const loaded = new Image();
-  loaded.src = image.src;
-  let failed = false;
-  try { await loaded.decode(); } catch { failed = true; }
+  const failed = await new Promise(resolve => {
+    loaded.onload = () => resolve(false);
+    loaded.onerror = () => resolve(true);
+    loaded.src = image.src;
+  });
   if(request !== imageRequest) return;
   previewFile = file;
   transcriptToggle.hidden = gameLanguage !== 'zh' || !(file || chineseAssetText[image.src]);

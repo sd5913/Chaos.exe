@@ -2566,3 +2566,14 @@ body.horror-mode .desktop-feed-drag-ghost {
   border-color: #8994a8;
   color: #f4eddf;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  #milo[data-sprite="wideOpen"] canvas {
+    transform-origin: 50% 85%;
+    animation: milo-feeding-sway 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes milo-feeding-sway {
+    from { transform: rotate(-2deg); }
+    to { transform: translateY(-1px) rotate(2deg); }
+  }
+}
